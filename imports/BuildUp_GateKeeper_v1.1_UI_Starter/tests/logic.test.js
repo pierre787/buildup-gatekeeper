@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {assessPassage,isAfterClosing} from '../server/rules.js';import {Decoder} from '../server/decoder-pc-resi.js';import {normalizeBleMessage} from '../server/ble-adapter.js';
+test('reject invalid passage state',()=>{assert.equal(assessPassage('OFF_SITE','EXIT').accepted,false);assert.equal(assessPassage('ON_SITE','EXIT').accepted,true)});
+test('original E8 decoder unchanged',()=>{let v='00'.repeat(20)+'23AC';v=v.slice(0,-26)+'64'+v.slice(-24);assert.equal(Decoder(v)?.type,'E8')});
+test('BLE wrapper keeps multiple cards from a single MQTT batch',()=>{const a=[{header:true},{mac:'AA:BB:CC:DD:EE:01',rawData:'00'.repeat(20)+'23AC',rssi:-61,timestamp:1763940000},{mac:'AA:BB:CC:DD:EE:02',rawData:'00'.repeat(20)+'23AC',rssi:-77,timestamp:1763940001}];const result=normalizeBleMessage(a,{gatewayCode:'G1-001'});assert.equal(result.length,2);assert.equal(result[1].tagMac,'AABBCCDDEE02')});
+test('zero battery retained in wrapper',()=>{const a=[{mac:'AA:BB:CC:DD:EE:01',rawData:'00'.repeat(20)+'23AC',rssi:-61}];assert.equal(normalizeBleMessage(a).length,1);assert.equal(normalizeBleMessage(a)[0].battery,0)});
+test('closing rule evaluated in site timezone',()=>{assert.equal(isAfterClosing(new Date('2026-11-23T23:00:00Z'),'America/Toronto','17:00',15),true)});

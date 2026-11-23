@@ -1,0 +1,12 @@
+> **v1.0 AUTHORITATIVE BLE LOGIC:** Last valid NTP-synchronized observation timestamp from B1 means INSIDE; from A1 means OUTSIDE. Workers may pause indefinitely between readers. No compulsory pairing window, and no cooldown that suppresses genuine reversals. Sort by observation time and protect against duplicates, late data and equal-time ambiguity. `docs/BLE_LAST_TIMESTAMP_RULES_V1_0.md` overrides earlier conflicting direction/window rules. Actual engine implementation remains pending.
+
+# GateKeeper BLE processing - v0.9 authoritative rules
+
+1. Every G1 has its own **full gateway MAC address**, registered in GateKeeper with one role: `OUTSIDE`, `INSIDE`, or `TEST`. This full address identifies the source and determines how the packet is processed. `OUTSIDE` and `INSIDE` are 3 m apart.
+2. On-device Minew G1 filters (MAC prefix such as `24E` and radio settings chosen for its token model) reduce AWS MQTT traffic. These are **hardware-side** settings. GateKeeper has **no configurable RSSI cutoffs** and does not classify packet purpose from RSSI.
+3. For every MQTT observation, authenticate the gateway/source, preserve observation timestamp, apply Sabeah's existing Minew E8/P1 decoder and validate the **full token MAC** against registered active tokens in GateKeeper. Prefix alone does not validate a worker.
+4. If originating from gateway role `TEST`, update **token identification/battery-health screen only**. A TEST observation must never generate ingress/egress, alter occupancy, or trigger GREEN. Battery decoding is token-model-specific; missing or unsupported battery means `BATTERY_UNKNOWN`, not an invented estimate. RSSI can be displayed as diagnostic information but is not a threshold or classification rule.
+5. If originating from gateway role `OUTSIDE` or `INSIDE`, match the **same full token MAC** across the two gateway timestamp streams, and infer `OUTSIDE -> INSIDE = INGRESS`, `INSIDE -> OUTSIDE = EGRESS`. Handle clock skew, duplicates, out-of-order messages and ambiguous sequences. No RSSI thresholds in GateKeeper's direction decision.
+6. The Raspberry Pi 4 only listens for authorized MQTT `GREEN`, beeps once, holds GREEN for 5 seconds, then returns RED. Mechanical override is independent.
+
+The codebase v0.9 adds a gateway role field and removes the server-side token-test RSSI criterion; the two-gateway direction inference and end-to-end hardware validation remain development milestones.

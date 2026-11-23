@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Gatekeeper"
+description = "BuildUp! Gatekeeper imported starter: construction-site access and presence management with web control center, TV wall previews, and preserved Android PDA and Raspberry Pi sources."
+version = "1.0.0"
+id = "artifacts/gatekeeper"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23858
+
+[services.development]
+run = "pnpm --filter @workspace/gatekeeper run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/gatekeeper", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/gatekeeper/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23858"
+BASE_PATH = "/"

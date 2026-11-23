@@ -1,0 +1,6 @@
+run = "npm run dev"
+entrypoint = "server/index.js"
+modules = ["nodejs-20"]
+[deployment]
+run = ["sh", "-c", "npm run build && npm start"]
+deploymentTarget = "reservedvm"

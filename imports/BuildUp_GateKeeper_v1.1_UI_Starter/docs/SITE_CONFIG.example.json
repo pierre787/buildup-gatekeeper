@@ -1,0 +1,56 @@
+{
+  "version": "0.9",
+  "siteCode": "LAB-001",
+  "inventory": {
+    "bleE8Tokens": 75,
+    "rfidCards": 1000,
+    "workerGrowthTarget": 2000
+  },
+  "checkpoint": {
+    "id": "GATE-001",
+    "directionMethod": "GATEWAY_TIMESTAMP_ORDER",
+    "gatewaySeparationMeters": 3,
+    "outsideGateway": "G1-A",
+    "insideGateway": "G1-B",
+    "thirdGateway": {
+      "role": "TEST",
+      "macPrefixFilterExample": "24E",
+      "gatewayRssiFiltering": "Configured on physical G1 per token model; not evaluated in GateKeeper",
+      "fullMacValidation": "GateKeeper database",
+      "batteryHealth": "Use decoded model-specific battery field",
+      "classification": "Gateway MAC identifies TEST vs OUTSIDE vs INSIDE"
+    },
+    "outsideGatewayMac": "REPLACE_WITH_G1_A_MAC",
+    "insideGatewayMac": "REPLACE_WITH_G1_B_MAC",
+    "testGatewayMac": "REPLACE_WITH_G1_C_MAC"
+  },
+  "pi": {
+    "device": "RPI-001",
+    "command": "GREEN",
+    "greenSeconds": 5,
+    "buzzerPulses": 1,
+    "defaultLight": "RED",
+    "mechanicalOverride": true
+  },
+  "network": {
+    "wifi": [
+      "smart-tv",
+      "android-pda",
+      "laptop"
+    ],
+    "cat6": [
+      "G1-A",
+      "G1-B",
+      "G1-C",
+      "raspberry-pi-4",
+      "switch",
+      "router",
+      "starlink-ethernet-handoff"
+    ]
+  },
+  "cloud": {
+    "backend": "Replit Reserved VM",
+    "mqtt": "AWS IoT Core",
+    "knownTestTopic": "/gw/ac233fc0e245/action"
+  }
+}
