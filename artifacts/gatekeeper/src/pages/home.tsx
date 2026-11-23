@@ -12,12 +12,13 @@ const t = {
     intro:
       "This project was imported from the BuildUp! GateKeeper UI Starter archive. The two visual prototypes below are sample previews with mock data only. Nothing here reads live data or writes anything.",
     open: "Open prototype",
+    app: ["Open application", "Test registry for lab preparation. Sign in with an approved Google account. No hardware, no live presence."],
     web: ["Web Control Center", "Navigation, mock counts, worker listing and a simulated enrollment preview. Enrollment is not saved."],
     tv: ["TV Wall", "Read-only widescreen kiosk layout with headline metrics, activity and occupancy trend. Placeholders only; best viewed at 1920x1080."],
     statusTitle: "Current status",
     status: [
-      ["Backend and database", "Not configured. The original server, database and business rules are preserved in the import, not running."],
-      ["Google sign-in", "Not configured. No authentication is active in this preview."],
+      ["Test registry application", "Implemented at /app: sites, workers, credentials and approved accounts. All records are TEST data; credentials stay UNVERIFIED."],
+      ["Google sign-in", "Direct Google Identity Services sign-in is built in. A Google client ID may still need to be configured before anyone can sign in."],
       ["Android PDA", "Kotlin Compose source included. Opens in Android Studio; no RFID scanner connected."],
       ["Raspberry Pi gateway", "Source included. No hardware connected; no BLE or MQTT data flowing."],
     ],
@@ -30,12 +31,13 @@ const t = {
     intro:
       "Ce projet a été importé depuis l'archive BuildUp! GateKeeper UI Starter. Les deux prototypes visuels ci-dessous sont des aperçus avec données fictives seulement. Rien ici ne lit de données réelles ni n'enregistre quoi que ce soit.",
     open: "Ouvrir le prototype",
+    app: ["Ouvrir l'application", "Registre test pour la préparation du laboratoire. Connexion avec un compte Google approuvé. Aucun matériel, aucune présence en direct."],
     web: ["Centre de contrôle Web", "Navigation, comptes fictifs, liste des travailleurs et aperçu simulé de l'inscription. L'inscription n'est pas enregistrée."],
     tv: ["Mur TV", "Affichage kiosque grand écran en lecture seule : indicateurs principaux, activité et tendance d'occupation. Données fictives; idéal en 1920x1080."],
     statusTitle: "État actuel",
     status: [
-      ["Serveur et base de données", "Non configurés. Le serveur, la base de données et les règles d'affaires d'origine sont conservés dans l'import, sans être exécutés."],
-      ["Connexion Google", "Non configurée. Aucune authentification n'est active dans cet aperçu."],
+      ["Application de registre test", "Disponible sous /app : chantiers, travailleurs, identifiants et comptes approuvés. Toutes les données sont TEST; les identifiants restent NON VÉRIFIÉS."],
+      ["Connexion Google", "La connexion Google Identity Services est intégrée. Un identifiant client Google peut encore devoir être configuré."],
       ["PDA Android", "Source Kotlin Compose incluse. S'ouvre dans Android Studio; aucun lecteur RFID branché."],
       ["Passerelle Raspberry Pi", "Source incluse. Aucun matériel branché; aucune donnée BLE ou MQTT."],
     ],
@@ -93,6 +95,16 @@ export default function Home() {
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">{c.intro}</p>
         </section>
+
+        <a href={`${base}app`} data-testid="link-open-app" className="group mb-6 flex flex-col gap-4 rounded-lg bg-secondary p-7 text-secondary-foreground md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-2xl font-extrabold tracking-tight">{c.app[0]}</h2>
+            <p className="mt-2 max-w-xl text-sm text-secondary-foreground/70">{c.app[1]}</p>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">
+            {c.app[0]} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </span>
+        </a>
 
         <section className="grid gap-4 md:grid-cols-2">
           {protos.map(({ id, icon: Icon, href, path, text }) => (

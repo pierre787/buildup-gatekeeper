@@ -4,26 +4,31 @@ BuildUp! Gatekeeper is a construction-site access and worker-presence project im
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/gatekeeper run dev` — run the starter launch page and supplied web/TV prototypes through its managed workflow
-- `pnpm --filter @workspace/api-server run dev` — run the template API service; this is not the imported Gatekeeper API
+- `pnpm --filter @workspace/gatekeeper run dev` — run the launcher, authenticated registry and supplied web/TV prototypes through its managed workflow
+- `pnpm --filter @workspace/api-server run dev` — run the active Gatekeeper foundation API
+- `pnpm --filter @workspace/api-server run test` — API/database integration tests with fictional identities; not live Google or hardware verification
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- The preview launcher and supplied visual prototypes do not need database or hardware credentials.
+- The launcher and prototypes need no credentials. Registry access needs `GOOGLE_CLIENT_ID` and `ADMIN_GOOGLE_EMAIL`; hardware credentials are not used.
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- Template API: Express 5; imported Gatekeeper server: Express 4
-- Template DB tooling: PostgreSQL + Drizzle ORM; imported SQL has not been applied
+- Active API: Express 5; preserved imported server: Express 4
+- PostgreSQL + Drizzle ORM; foundation schema applied in development without running the imported SQL
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-- `artifacts/gatekeeper/` — launch page and runnable copies of the supplied public web/TV prototypes
+- `artifacts/gatekeeper/` — launcher, Google sign-in, authenticated test registry, supplied public web/TV prototypes
+- `artifacts/api-server/src/routes/gatekeeper-*.ts` — foundation authentication, registry and account/site access
+- `lib/db/src/schema/gatekeeper.ts` — foundation database schema
+- `lib/api-spec/openapi.yaml` — API contract, generated hooks and input/output validation source
+- `docs/software-foundation.md` — configuration, source reconciliation, verification evidence and remaining acceptance checks
 - `imports/BuildUp_GateKeeper_v1.1_UI_Starter/` — original extracted project, including React app, Express API, SQL, tests, documentation, native Android PDA and Raspberry Pi controller sources
 - `README.md` — import scope, preview routes and current limitations
 - The original `docs/UI_PACKAGE_V1_1.md` and `docs/BLE_LAST_TIMESTAMP_RULES_V1_0.md` in the imported directory describe the prototype boundaries and presence rules.
@@ -37,9 +42,10 @@ BuildUp! Gatekeeper is a construction-site access and worker-presence project im
 
 ## Product
 
-- Bilingual project launcher with access to the supplied web control-center and TV wall visual prototypes.
-- Imported authenticated app, backend, Android PDA and Raspberry Pi source for subsequent development.
-- Google sign-in, MQTT/AWS, database schema, scanners and controllers have not been configured or activated by the import.
+- Bilingual launcher, preserved web/TV visual prototypes and authenticated registry screens at `/app`.
+- Foundation stores test sites, workers, manually entered RFID/BLE assignments and approved-user site memberships.
+- Direct Google sign-in is implemented but requires owner configuration and real-account verification.
+- MQTT/AWS, scanners and controllers are not connected; counts are registry totals, never occupancy.
 
 ## User preferences
 
@@ -52,7 +58,8 @@ BuildUp! Gatekeeper is a construction-site access and worker-presence project im
 
 - The public prototypes contain mock counts and simulated interactions. They must not be represented as real worker presence or hardware validation.
 - The native Android source is Kotlin/Compose, not Expo; preserve it rather than replacing it.
-- The template shared API is not yet connected to the imported application.
+- All foundation records are test data and credentials are unverified. Do not add a login bypass while Google configuration is pending.
+- Opaque browser sessions are stored as hashes in PostgreSQL; the starter's `SESSION_SECRET` is not used by the active API.
 
 ## Pointers
 

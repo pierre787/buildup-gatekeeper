@@ -5,6 +5,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Home from '@/pages/home';
+import SignIn from '@/pages/sign-in';
+import AppRoot from '@/pages/app/shell';
 import {
   Route,
   Switch,
@@ -12,7 +14,9 @@ import {
   Router as WouterRouter,
 } from 'wouter';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: (n, e) => { const s = (e as { status?: number })?.status; return s !== 401 && s !== 403 && n < 2; } } },
+});
 
 function Router() {
   return (
@@ -21,6 +25,8 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/sign-in" component={SignIn} />
+        <Route path="/app/:section?" component={AppRoot} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
