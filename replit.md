@@ -51,6 +51,7 @@ BuildUp! Gatekeeper is a construction-site access and worker-presence project im
 
 - Project name: Gatekeeper.
 - Use the uploaded ZIP as the starting point.
+- Keep the starter's direct Google login rather than switching to Replit-managed authentication.
 - Work iteratively in the normal workflow, not mission planning.
 - Build the software foundation without requiring physical lab devices; keep simulation results separate from hardware acceptance.
 
