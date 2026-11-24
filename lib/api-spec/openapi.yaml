@@ -1,0 +1,346 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /public-config:
+    get:
+      operationId: getPublicConfig
+      responses:
+        "200":
+          description: Google sign-in configuration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicConfig" }
+  /auth/google:
+    post:
+      operationId: signInGoogle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GoogleCredential" }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionUser" }
+        "401": { description: Invalid Google identity }
+        "403": { description: Account not approved }
+        "503": { description: Configuration required }
+  /auth/logout:
+    post:
+      operationId: signOut
+      responses:
+        "204": { description: Signed out }
+  /me:
+    get:
+      operationId: getCurrentUser
+      responses:
+        "200":
+          description: Authenticated application user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionUser" }
+        "401": { description: Sign-in required }
+  /v1/sites:
+    get:
+      operationId: listSites
+      responses:
+        "200":
+          description: Authorized sites
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Site" }
+    post:
+      operationId: createSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SiteInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+        "409": { description: Duplicate site code }
+  /v1/workers:
+    get:
+      operationId: listWorkers
+      parameters:
+        - { name: siteId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Site workers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Worker" }
+  /v1/enrollments:
+    post:
+      operationId: enrollWorker
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EnrollmentInput" }
+      responses:
+        "201":
+          description: Worker and credential saved atomically
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Enrollment" }
+        "409": { description: Employee ID or credential already assigned }
+  /v1/credentials:
+    get:
+      operationId: listCredentials
+      parameters:
+        - { name: siteId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Site credentials
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Credential" }
+    post:
+      operationId: assignCredential
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CredentialInput" }
+      responses:
+        "201":
+          description: Credential assigned to an existing worker
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Credential" }
+        "409": { description: Credential already assigned }
+  /v1/summary:
+    get:
+      operationId: getRegistrySummary
+      parameters:
+        - { name: siteId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Registry counts, not physical presence
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RegistrySummary" }
+  /v1/users:
+    get:
+      operationId: listUsers
+      responses:
+        "200":
+          description: Administrator-only approved account list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ApprovedUser" }
+    post:
+      operationId: approveUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApprovalInput" }
+      responses:
+        "201":
+          description: Account approved for later Google sign-in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApprovedUser" }
+        "409": { description: Email already approved }
+  /v1/users/{id}/sites:
+    put:
+      operationId: setUserSites
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MembershipInput" }
+      responses:
+        "200":
+          description: Site membership replaced
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApprovedUser" }
+components:
+  schemas:
+    Role:
+      type: string
+      enum: [SUPER_ADMIN, SITE_ADMIN, SUPERVISOR, GATE_OPERATOR, VIEWER]
+    PublicConfig:
+      type: object
+      required: [configured, googleClientId, environment, hardwareStatus]
+      properties:
+        configured: { type: boolean }
+        googleClientId: { type: string }
+        environment: { type: string, enum: [DEVELOPMENT, PRODUCTION] }
+        hardwareStatus: { type: string, enum: [NOT_CONNECTED] }
+    GoogleCredential:
+      type: object
+      required: [credential]
+      properties:
+        credential: { type: string, minLength: 40, maxLength: 12000 }
+    SessionUser:
+      type: object
+      required: [id, email, displayName, role, siteIds]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        siteIds:
+          type: array
+          items: { type: string, format: uuid }
+    SiteInput:
+      type: object
+      required: [code, name, timezone]
+      properties:
+        code: { type: string, minLength: 2, maxLength: 60, pattern: "^[A-Za-z0-9_-]+$" }
+        name: { type: string, minLength: 2, maxLength: 150 }
+        timezone: { type: string, minLength: 1, maxLength: 100 }
+    Site:
+      allOf:
+        - { $ref: "#/components/schemas/SiteInput" }
+        - type: object
+          required: [id, isTest, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            isTest: { type: boolean }
+            createdAt: { type: string, format: date-time }
+    WorkerFields:
+      type: object
+      required: [firstName, lastName, employer, employeeId, emergencyName, emergencyNumber]
+      properties:
+        firstName: { type: string, minLength: 1, maxLength: 100 }
+        lastName: { type: string, minLength: 1, maxLength: 100 }
+        employer: { type: string, minLength: 1, maxLength: 200 }
+        employeeId: { type: string, minLength: 1, maxLength: 80 }
+        emergencyName: { type: string, minLength: 1, maxLength: 150 }
+        emergencyNumber: { type: string, minLength: 7, maxLength: 35, pattern: "^[+0-9(). -]{7,35}$" }
+    Worker:
+      allOf:
+        - { $ref: "#/components/schemas/WorkerFields" }
+        - type: object
+          required: [id, siteId, isTest, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            siteId: { type: string, format: uuid }
+            isTest: { type: boolean }
+            createdAt: { type: string, format: date-time }
+    CredentialFields:
+      type: object
+      required: [kind, identifier]
+      properties:
+        kind: { type: string, enum: [RFID, BLE] }
+        identifier: { type: string, minLength: 1, maxLength: 128 }
+    EnrollmentInput:
+      allOf:
+        - { $ref: "#/components/schemas/WorkerFields" }
+        - { $ref: "#/components/schemas/CredentialFields" }
+        - type: object
+          required: [siteId]
+          properties:
+            siteId: { type: string, format: uuid }
+    CredentialInput:
+      allOf:
+        - { $ref: "#/components/schemas/CredentialFields" }
+        - type: object
+          required: [siteId, workerId]
+          properties:
+            siteId: { type: string, format: uuid }
+            workerId: { type: string, format: uuid }
+    Credential:
+      allOf:
+        - { $ref: "#/components/schemas/CredentialFields" }
+        - type: object
+          required: [id, siteId, workerId, workerName, isTest, verificationStatus, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            siteId: { type: string, format: uuid }
+            workerId: { type: string, format: uuid }
+            workerName: { type: string }
+            isTest: { type: boolean }
+            verificationStatus: { type: string, enum: [UNVERIFIED] }
+            createdAt: { type: string, format: date-time }
+    Enrollment:
+      type: object
+      required: [worker, credential]
+      properties:
+        worker: { $ref: "#/components/schemas/Worker" }
+        credential: { $ref: "#/components/schemas/Credential" }
+    RegistrySummary:
+      type: object
+      required: [workerCount, rfidCount, bleCount, hardwareStatus, dataMode]
+      properties:
+        workerCount: { type: integer }
+        rfidCount: { type: integer }
+        bleCount: { type: integer }
+        hardwareStatus: { type: string, enum: [NOT_CONNECTED] }
+        dataMode: { type: string, enum: [TEST_REGISTRY] }
+    MembershipInput:
+      type: object
+      required: [siteIds]
+      properties:
+        siteIds:
+          type: array
+          maxItems: 100
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    ApprovalInput:
+      allOf:
+        - { $ref: "#/components/schemas/MembershipInput" }
+        - type: object
+          required: [email, role]
+          properties:
+            email: { type: string, format: email, maxLength: 254 }
+            role: { $ref: "#/components/schemas/Role" }
+    ApprovedUser:
+      allOf:
+        - { $ref: "#/components/schemas/SessionUser" }
+        - type: object
+          required: [enabled]
+          properties:
+            enabled: { type: boolean }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

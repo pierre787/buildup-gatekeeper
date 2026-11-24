@@ -1,0 +1,1 @@
+- [Google origin verification](google-origin-verification.md) — verify Google login at the public HTTPS preview origin, not the screenshot tool's localhost origin.

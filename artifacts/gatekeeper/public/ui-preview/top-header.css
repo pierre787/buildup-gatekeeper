@@ -1,0 +1,66 @@
+.preview-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 28px;
+  background: #fff;
+  border-bottom: 1px solid #e4e4e4;
+  box-shadow: 0 2px 8px #18191b06;
+}
+.preview-topbar-brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.preview-topbar-mode {
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #f4f5f6;
+  color: #777;
+  font-size: 10px;
+  letter-spacing: .4px;
+  font-weight: 600;
+}
+.preview-topbar-account { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.preview-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff0f1;
+  border: 1px solid #ffd7db;
+  color: #c90010;
+}
+.preview-avatar svg { width: 23px; height: 23px; }
+.preview-topbar-divider { width: 1px; height: 26px; background: #e4e4e4; }
+.preview-exit {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e4e4e4;
+  border-radius: 9px;
+  color: #555;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.preview-exit svg { width: 21px; height: 21px; }
+.preview-exit:hover { color: #d00010; background: #fff0f1; border-color: #ffb7bd; }
+.preview-exit:focus-visible { outline: 3px solid #ff0012; outline-offset: 3px; }
+.app { min-height: calc(100vh - 68px); }
+.main { margin: 0 auto; align-self: flex-start; }
+@media (max-width: 600px) {
+  .preview-topbar { padding: 10px 15px; }
+  .preview-topbar-brand { gap: 6px; font-size: 11px; letter-spacing: 1px; }
+  .preview-topbar-mode { font-size: 9px; }
+  .preview-topbar-account { gap: 10px; }
+}
