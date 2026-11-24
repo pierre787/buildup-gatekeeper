@@ -45,15 +45,15 @@ All sites, workers and credentials created in this milestone are marked `isTest:
 
 No counts represent occupancy. Device availability is always **not connected**, not inferred from absent messages. Test data should use fictional people and contacts.
 
-## Verification record — 2026-11-23
+## Verification record — updated 2026-11-24
 
 | Area | Status | Evidence |
 | --- | --- | --- |
 | TypeScript workspace | SOFTWARE PASS | `pnpm run typecheck` |
 | API/database integration | SOFTWARE PASS | `pnpm --filter @workspace/api-server run test`: 17 tests passed |
 | Running development services | SOFTWARE PASS | API and web workflows restarted cleanly; unauthenticated registry returns 401; same-origin logout returns 204 |
-| Public sign-in screen and prototypes | SOFTWARE PASS | Sign-in screenshot shows configuration-required state; both original prototype URLs return 200 |
-| Valid Google account sign-in | CONFIGURATION PENDING | Google web client ID and initial administrator email were not configured at verification time |
+| Public sign-in screen and prototypes | SOFTWARE PASS | Google button now renders with configured client ID; both original prototype URLs return 200 |
+| Valid Google account sign-in | GOOGLE CONFIGURATION BLOCKED | Real HTTPS preview origin tested on 2026-11-24: Google popup reports `no registered origin`, `Error 401: invalid_client`; authorized JavaScript origin must be added to the existing web client |
 | Authenticated browser create/enroll/reload | PENDING | Must be exercised after real Google sign-in is available |
 | RFID / BLE hardware | HARDWARE PENDING | No device-dependent validation performed |
 | Android / Raspberry Pi | HARDWARE PENDING | Sources preserved; no SDK, APK or relay validation performed |
