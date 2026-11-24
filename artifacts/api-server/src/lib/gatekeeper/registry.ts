@@ -2,6 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db, auditLogs, sites, userSites } from "@workspace/db";
 import type { AppUser } from "./session";
 import { HttpError } from "./domain";
+import { createAuditEvent } from "./audit";
 
 export async function allowSite(user: AppUser, siteId: string): Promise<void> {
   if (user.role !== "SUPER_ADMIN") {
@@ -22,6 +23,6 @@ export async function validateSiteIds(siteIds: string[]): Promise<void> {
 }
 
 type AuditExecutor = Pick<typeof db, "insert">;
-export async function recordAudit(tx: AuditExecutor, actor: string, action: string, entity: string, entityId: string, details = {}): Promise<void> {
-  await tx.insert(auditLogs).values({ actor, action, entity, entityId, details });
+export async function recordAudit(tx: AuditExecutor, actor: string, action: string, entity: string, entityId: string, details: unknown = {}): Promise<void> {
+  await tx.insert(auditLogs).values(createAuditEvent(actor, action, entity, entityId, details));
 }

@@ -6,7 +6,9 @@ import { eq, inArray } from "drizzle-orm";
 import { db, pool, auditLogs, credentials, sites, users, userSites, webSessions, workers } from "@workspace/db";
 import { createApp } from "../src/app";
 import { HttpError, normalizeIdentifier } from "../src/lib/gatekeeper/domain";
+import { recordAudit } from "../src/lib/gatekeeper/registry";
 import type { VerifiedGoogleIdentity } from "../src/routes/gatekeeper-auth";
+import { PRIVATE_AUDIT_FIXTURES } from "./audit-fixtures";
 
 test("hardware-independent foundation: database-backed API integration", async (t) => {
   const prefix = `auto-${randomUUID()}`;
@@ -193,8 +195,47 @@ test("hardware-independent foundation: database-backed API integration", async (
       const records = await db.select().from(auditLogs).where(inArray(auditLogs.actor, accountIds));
       assert.ok(records.some((record) => record.action === "ENROLL"));
       assert.ok(records.some((record) => record.action === "ASSIGN"));
-      assert.ok(!JSON.stringify(records.map((r) => r.details)).includes("0001234567"));
-      assert.ok(!JSON.stringify(records.map((r) => r.details)).includes("555"));
+      const allowedKeys: Record<string, string[]> = {
+        CREATE: [], ENROLL: ["siteId", "credentialId", "kind"],
+        ASSIGN: ["siteId", "workerId", "kind"], APPROVE: ["role", "siteIds"],
+        SET_SITES: ["siteIds"],
+      };
+      for (const record of records) {
+        assert.ok(accountIds.includes(record.actor), "Operator reference must be retained");
+        assert.match(record.entityId, /^[0-9a-f-]{36}$/i);
+        assert.ok(record.createdAt instanceof Date && Number.isFinite(record.createdAt.getTime()));
+        assert.ok(Object.hasOwn(allowedKeys, record.action));
+        assert.deepEqual(Object.keys(record.details as object).sort(), [...allowedKeys[record.action]].sort());
+      }
+      const serialized = JSON.stringify(records);
+      const sensitiveValues = [
+        ...Object.values(PRIVATE_AUDIT_FIXTURES), "Test emergency contact",
+        ...Object.values(tokens), ...Object.keys(tokens).map(email),
+        adminCookie, siteAdminCookie, viewerCookie, operatorCookie,
+      ];
+      for (const value of sensitiveValues) assert.ok(!serialized.includes(value), "Audit records must not contain complete sensitive fixture values");
+    });
+    await t.test("audit writer strips sensitive payloads before database persistence and preserves traceability", async () => {
+      const [credential] = await db.select({ id: credentials.id }).from(credentials).where(eq(credentials.workerId, workerId));
+      const deviceId = "00000555-0000-4000-8000-000000000001";
+      const details = { siteId: siteA, workerId, deviceId, kind: "RFID" };
+      await recordAudit(db, accountIds[0], "ASSIGN", "credential", credential.id, {
+        ...details, ...PRIVATE_AUDIT_FIXTURES,
+        request: { headers: { authorization: PRIVATE_AUDIT_FIXTURES.authorization }, body: PRIVATE_AUDIT_FIXTURES },
+        credentials: [PRIVATE_AUDIT_FIXTURES],
+      });
+      const records = await db.select().from(auditLogs).where(eq(auditLogs.entityId, credential.id));
+      const saved = records.find((r) => (r.details as { deviceId?: string }).deviceId === deviceId);
+      assert.ok(saved, "Find the event by its structural device reference, not by sensitive content");
+      assert.equal(saved.actor, accountIds[0]);
+      assert.equal(saved.action, "ASSIGN");
+      assert.equal(saved.entity, "credential");
+      assert.equal(saved.entityId, credential.id);
+      assert.ok(saved.createdAt instanceof Date && Number.isFinite(saved.createdAt.getTime()));
+      assert.deepEqual(saved.details, details);
+      for (const value of Object.values(PRIVATE_AUDIT_FIXTURES)) {
+        assert.ok(!JSON.stringify(saved).includes(value), "Persisted audit row must omit private payload values");
+      }
     });
   } finally {
     // Remove only fixtures owned by this unique test run; preserve all application/user data.
