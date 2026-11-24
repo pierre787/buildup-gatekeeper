@@ -1,0 +1,9 @@
+import jwt from 'jsonwebtoken';import {OAuth2Client} from 'google-auth-library';
+const oauth=new OAuth2Client();const COOKIE='gk_session';
+export async function verifyGoogleCredential(credential){if(!process.env.GOOGLE_CLIENT_ID)throw Error('Google authentication not configured');const ticket=await oauth.verifyIdToken({idToken:credential,audience:process.env.GOOGLE_CLIENT_ID});const p=ticket.getPayload();if(!p?.email_verified)throw Error('Email not verified');return {sub:p.sub,email:p.email.toLowerCase(),name:p.name??p.email};}
+export function sessionCookie(res,user){if(!process.env.SESSION_SECRET||process.env.SESSION_SECRET.length<32)throw Error('SESSION_SECRET must be >=32 chars');let token=jwt.sign(user,process.env.SESSION_SECRET,{expiresIn:'8h',issuer:'gatekeeper'});res.cookie(COOKIE,token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',maxAge:8*3600*1000,path:'/'});}
+export function logout(res){res.clearCookie(COOKIE,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/'});}
+export function requireUser(req,res,next){try{const t=req.cookies?.[COOKIE];if(!t)throw Error('Not signed in');req.user=jwt.verify(t,process.env.SESSION_SECRET,{issuer:'gatekeeper'});next();}catch{res.status(401).json({error:'UNAUTHORIZED'});}}
+export function role(...roles){return(req,res,next)=>roles.includes(req.user?.role)?next():res.status(403).json({error:'FORBIDDEN'});}
+export function deviceAuth(req,res,next){const token=(req.get('Authorization')||'').replace(/^Bearer\s+/i,'');if(!process.env.LAB_DEVICE_TOKEN||token.length<24||token!==process.env.LAB_DEVICE_TOKEN)return res.status(401).json({error:'INVALID_DEVICE_TOKEN'});next();}
+export function siteAllowed(user,siteId){return user.role==='SUPER_ADMIN'||user.siteIds?.includes(siteId);}

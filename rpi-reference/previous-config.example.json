@@ -1,0 +1,36 @@
+{
+  "controller_id": "RPI-001",
+  "site_id": "SITE-001",
+  "checkpoint_id": "GATE-001",
+  "mqtt": {
+    "host": "127.0.0.1", "port": 1883,
+    "tls": false, "ca_cert": "",
+    "topic_ble": "gatekeeper/site-001/g1/ble/#",
+    "topic_events": "gatekeeper/site-001/rpi-001/events",
+    "topic_heartbeat": "gatekeeper/site-001/rpi-001/status",
+    "client_id": "gatekeeper-rpi-001"
+  },
+  "payload": {
+    "tag_field": "tagId", "rssi_field": "rssi", "gateway_field": "gatewayId",
+    "nested_field": "", "allow_tags": []
+  },
+  "signal": {
+    "threshold_dbm": -70,
+    "hysteresis_db": 4,
+    "min_samples": 2,
+    "observation_window_seconds": 3,
+    "cooldown_seconds": 8,
+    "light_seconds": 2,
+    "beep_seconds": 0.14,
+    "beep_gap_seconds": 0.16,
+    "no_signal_seconds": 15,
+    "heartbeat_seconds": 30
+  },
+  "gpio": {
+    "enabled": false,
+    "relay_active_high": false,
+    "green_bcm": 17,
+    "red_bcm": 27,
+    "buzzer_bcm": 22
+  }
+}

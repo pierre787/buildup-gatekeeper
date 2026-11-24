@@ -1,0 +1,18 @@
+[Unit]
+Description=BuildUp GateKeeper MQTT traffic light controller
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=gatekeeper
+Group=gatekeeper
+Environment=GATEKEEPER_CONFIG=/etc/gatekeeper/config.json
+ExecStart=/opt/gatekeeper-rpi/venv/bin/python /opt/gatekeeper-rpi/controller.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/gatekeeper
+[Install]
+WantedBy=multi-user.target

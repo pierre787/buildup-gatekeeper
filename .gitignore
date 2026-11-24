@@ -1,0 +1,47 @@
+
+# macOS
+.DS_Store
+.AppleDouble
+._*
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+*.key
+google-services.json
+service-account*.json
+
+# Android Studio
+.gradle/
+.idea/
+local.properties
+**/build/
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Kotlin and Java
+*.class
+*.log
+out/
+
+# Node.js / Replit
+node_modules/
+dist/
+coverage/
+.cache/
+*.tsbuildinfo
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+__pycache__/
+*.pyc

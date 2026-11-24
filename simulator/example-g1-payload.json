@@ -1,0 +1,5 @@
+[
+ {"gatewayMac":"ac233fc0e245","note":"ILLUSTRATIVE header — verify with actual AWS IoT G1 message"},
+ {"mac":"AA:BB:CC:DD:EE:01","rssi":-65,"timestamp":1763940000,"rawData":"000000000000000000000000000000000000000023AC"},
+ {"mac":"AA:BB:CC:DD:EE:02","rssi":-82,"timestamp":1763940001,"rawData":"000000000000000000000000000000000000000023AC"}
+]
