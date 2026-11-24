@@ -25,5 +25,5 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
-GOOGLE_CLIENT_ID = "692227456733-loo3u8mkh6or5itvv0kc5s36r11veigl.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = "692227456733-b54n153n7dgs13iuuhajnb4n6ae3bl8i.apps.googleusercontent.com"
 ADMIN_GOOGLE_EMAIL = "support@thingsfactory.com"
