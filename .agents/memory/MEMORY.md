@@ -1,1 +1,2 @@
 - [Google origin verification](google-origin-verification.md) — verify Google login at the public HTTPS preview origin, not the screenshot tool's localhost origin.
+- [PDA hardware target](pda-hardware-target.md) — user describes a 134.2 kHz LF plus UHF RAIN PDA working with Cloudfarm; do not assume 125 kHz card support.
