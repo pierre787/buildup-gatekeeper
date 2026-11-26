@@ -3,8 +3,10 @@ name: PDA hardware target
 description: User-provided reader description and its implications for RFID compatibility.
 ---
 
-The user described the intended device as: “Rugged RFID PDA Integrated with 134.2KHz LF RFID and UHF RFID RAIN Reader working with Cloudfarm app”.
+The user initially described the intended device as: “Rugged RFID PDA Integrated with 134.2KHz LF RFID and UHF RFID RAIN Reader working with Cloudfarm app”.
 
-**Why:** This describes 134.2 kHz LF and UHF hardware, not confirmed 125 kHz EM4100/TK4100 support. Do not carry the starter's earlier 125 kHz assumption forward as a verified device capability.
+The user subsequently confirmed: “the [PDA] comes with 125 and 134K readers. We use 125Khz, so lets use the 125Khz sdk.”
 
-**How to apply:** Treat the supplier's 134 kHz SDK as the LF integration candidate, subject to exact device/module confirmation. Treat UHF as a separate integration requiring its matching reader API. The exact PDA model, Android version and supported tag formats remain unconfirmed. Cloudfarm compatibility is the user's product description, not GateKeeper hardware acceptance.
+**Why:** The later confirmation supersedes the earlier inference based on the product title. GateKeeper uses 125 kHz; do not switch it to the supplied 134 kHz SDK.
+
+**How to apply:** Integrate the supplier's 125 kHz package. Keep 134 kHz and UHF integration outside this scope. The exact PDA model, Android version and on-device validation remain unconfirmed. Hardware capability reported by the user is not a completed GateKeeper hardware acceptance test.

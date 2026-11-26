@@ -2,6 +2,8 @@ package com.thingsfactory.gatekeeper.pda
 
 import android.content.Context
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -30,6 +32,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import com.thingsfactory.gatekeeper.pda.rfid.Lf125Reader
+import com.thingsfactory.gatekeeper.pda.rfid.Lf125ReaderPanel
 
 private val accent = Color(0xFFFF0012)
 private val success = Color(0xFF137C4A)
@@ -37,9 +41,24 @@ private val charcoal = Color(0xFF202124)
 private val slate = Color(0xFF303338)
 
 class MainActivity : ComponentActivity() {
+    private val reader by lazy {
+        val handler = Handler(Looper.getMainLooper())
+        Lf125Reader { command -> handler.post(command); Unit }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { GateKeeperApp() }
+        setContent { GateKeeperApp(reader) }
+    }
+
+    override fun onPause() {
+        reader.stop()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        reader.close()
+        super.onDestroy()
     }
 }
 
@@ -56,13 +75,16 @@ private data class WorkerForm(
 }
 
 @Composable
-private fun GateKeeperApp() {
+private fun GateKeeperApp(reader: Lf125Reader) {
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("gatekeeper_pda_settings", Context.MODE_PRIVATE) }
     var lang by remember { mutableStateOf(preferences.getString("language", "en") ?: "en") }
     var dark by remember { mutableStateOf(preferences.getBoolean("dark", true)) }
     var pdaName by remember { mutableStateOf(preferences.getString("name", "GateKeeper PDA 01") ?: "GateKeeper PDA 01") }
     var asset by remember { mutableStateOf(preferences.getString("asset", "TF-PDA-001") ?: "TF-PDA-001") }
+    // Full HEX preserves all 40 bits. Decimal is available only as an explicit
+    // supplier-compatibility choice, and must match the central registry format.
+    var hexIds by remember { mutableStateOf(preferences.getBoolean("rfid_hex", true)) }
     var page by remember { mutableStateOf("home") }
     var session by remember { mutableStateOf<OperatorSession?>(null) }
     var debugPreview by remember { mutableStateOf(false) }
@@ -74,6 +96,7 @@ private fun GateKeeperApp() {
     val scheme = if (dark) darkColorScheme(primary=accent,background=charcoal,surface=slate) else lightColorScheme(primary=accent)
 
     fun logout() {
+        reader.stop()
         session = null
         debugPreview = false
         page = "home"
@@ -112,6 +135,14 @@ private fun GateKeeperApp() {
                 }
                 OutlinedTextField(value=pdaName,onValueChange={pdaName=it;preferences.edit().putString("name",it).apply()},label={Text(t.of("PDA Name","Nom du PDA"))},modifier=Modifier.fillMaxWidth(),singleLine=true)
                 OutlinedTextField(value=asset,onValueChange={asset=it;preferences.edit().putString("asset",it).apply()},label={Text(t.of("PDA Asset Number","Numéro d'actif PDA"))},modifier=Modifier.fillMaxWidth(),singleLine=true)
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Text(t.of("RFID: full 40-bit HEX IDs","RFID : identifiants HEX 40 bits"),Modifier.weight(1f))
+                    Switch(checked=hexIds,onCheckedChange={hexIds=it;preferences.edit().putBoolean("rfid_hex",it).apply()})
+                }
+                Text(t.of(
+                    "Off = supplier 10-digit decimal (lower 32 bits). Use one format across all PDAs and the registry. Confirm with real cards before enrollment; changing format does not migrate saved assignments.",
+                    "Désactivé = décimal fournisseur à 10 chiffres (32 bits bas). Utilisez le même format sur les PDA et au registre. Vérifiez avec de vraies cartes avant inscription; changer le format ne migre pas les assignations."),
+                    fontSize=12.sp)
                 Text(t.of("Settings are stored on this device. Central device registry synchronization is not connected yet.","Ces paramètres sont conservés sur cet appareil. La synchronisation centrale n'est pas encore connectée."),fontSize=12.sp)
                 OutlinedButton(onClick={page="home"},modifier=Modifier.fillMaxWidth()) { Text(t.of("Back","Retour")) }
             } else if(session == null && !debugPreview) {
@@ -146,11 +177,11 @@ private fun GateKeeperApp() {
                 if(session != null) Text(t.of("Operator: ","Opérateur : ")+session!!.displayName,fontSize=12.sp)
                 Text(pdaName+"  •  "+asset,fontSize=12.sp)
                 Text(t.of("SELECT PASSAGE DIRECTION","CHOISIR LE SENS DU PASSAGE"),fontWeight=FontWeight.Bold)
-                PassagePanel(t,debugPreview,session,onRegister={page="enroll"})
+                PassagePanel(t,debugPreview,session,reader,hexIds,onRegister={page="enroll"})
             } else if(page == "enroll") {
-                EnrollmentPanel(t,debugPreview,session,onBack={page="home"})
+                EnrollmentPanel(t,debugPreview,session,reader,hexIds,onBack={page="home"})
             }
-            Text(t.of("v1.2 UI starter • real RFID and worker/database APIs require integration","v1.2 interface de départ • intégration RFID et API requise"),fontSize=11.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
+            Text(t.of("125 kHz adapter • physical PDA validation pending • passage API not connected","Adaptateur 125 kHz • validation sur PDA en attente • API des passages non connectée"),fontSize=11.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
         }
         if(confirmLogout) AlertDialog(
             onDismissRequest={confirmLogout=false},
@@ -163,13 +194,14 @@ private fun GateKeeperApp() {
 }
 
 @Composable
-private fun PassagePanel(t:Copy,preview:Boolean,session:OperatorSession?,onRegister:()->Unit) {
+private fun PassagePanel(t:Copy,preview:Boolean,session:OperatorSession?,reader:Lf125Reader,hexIds:Boolean,onRegister:()->Unit) {
     var direction by remember { mutableStateOf("IN") }
     var inside by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("") }
+    var physicalRead by remember { mutableStateOf("") }
     Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         listOf("IN","OUT").forEach { option ->
-            Button(onClick={direction=option;result=""},modifier=Modifier.weight(1f).height(134.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=if(direction==option){if(option=="IN")success else accent}else slate)) {
+            Button(onClick={direction=option;result="";physicalRead=""},modifier=Modifier.weight(1f).height(134.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=if(direction==option){if(option=="IN")success else accent}else slate)) {
                 Column(horizontalAlignment=Alignment.CenterHorizontally) {
                     Text(if(option=="IN")"↪" else "↩",fontSize=32.sp)
                     Text(if(option=="IN")t.of("IN","ENTRÉE") else t.of("OUT","SORTIE"),fontSize=19.sp,fontWeight=FontWeight.Bold)
@@ -180,11 +212,18 @@ private fun PassagePanel(t:Copy,preview:Boolean,session:OperatorSession?,onRegis
     Surface(shape=RoundedCornerShape(14.dp),tonalElevation=2.dp,modifier=Modifier.fillMaxWidth()) {
         Column(Modifier.padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally) {
             Text("▣",fontSize=46.sp)
-            Text(t.of("RFID scanner — integration pending","Lecteur RFID — intégration à venir"),textAlign=TextAlign.Center)
-            Text(t.of("Test worker currently: ","Travailleur test : ")+(if(inside)t.of("INSIDE","À L'INTÉRIEUR") else t.of("OUTSIDE","À L'EXTÉRIEUR")),fontSize=12.sp)
+            Text(t.of("Choose a direction, then start the 125 kHz reader.","Choisissez le sens, puis démarrez le lecteur 125 kHz."),textAlign=TextAlign.Center)
+            if(preview && BuildConfig.DEBUG) Text(t.of("Simulated worker currently: ","Travailleur simulé : ")+(if(inside)t.of("INSIDE","À L'INTÉRIEUR") else t.of("OUTSIDE","À L'EXTÉRIEUR")),fontSize=12.sp)
         }
     }
-    Button(onClick={
+    Lf125ReaderPanel(reader,preview,hexIds,t::of,onCard={
+        result=""
+        physicalRead=t.of("Physical card read for ","Carte physique lue pour ")+direction+
+            t.of(" — passage API is not connected; nothing recorded."," — API des passages non connectée; rien d'enregistré.")
+    })
+    if(physicalRead.isNotBlank()) Text(physicalRead,fontSize=12.sp)
+    if(preview && BuildConfig.DEBUG) Button(onClick={
+        physicalRead=""
         val ok=(direction=="IN"&&!inside)||(direction=="OUT"&&inside)
         result=if(ok)t.of("SIMULATED — NOT RECORDED","SIMULÉ — NON ENREGISTRÉ") else t.of("WRONG DIRECTION","MAUVAIS SENS")
         if(ok)inside=direction=="IN"
@@ -195,14 +234,14 @@ private fun PassagePanel(t:Copy,preview:Boolean,session:OperatorSession?,onRegis
 }
 
 @Composable
-private fun EnrollmentPanel(t:Copy,preview:Boolean,session:OperatorSession?,onBack:()->Unit) {
+private fun EnrollmentPanel(t:Copy,preview:Boolean,session:OperatorSession?,reader:Lf125Reader,hexIds:Boolean,onBack:()->Unit) {
     var form by remember { mutableStateOf(WorkerForm()) }
     var status by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Text(t.of("Register New Worker","Inscrire un travailleur"),fontSize=22.sp,fontWeight=FontWeight.Bold)
     @Composable fun input(value:String,label:String,changed:(String)->Unit) {
-        OutlinedTextField(value=value,onValueChange=changed,label={Text(label)},modifier=Modifier.fillMaxWidth(),singleLine=true)
+        OutlinedTextField(value=value,onValueChange=changed,label={Text(label)},modifier=Modifier.fillMaxWidth(),singleLine=true,enabled=!saving)
     }
     input(form.first,t.of("First name *","Prénom *")){form=form.copy(first=it)}
     input(form.last,t.of("Last name *","Nom *")){form=form.copy(last=it)}
@@ -212,19 +251,28 @@ private fun EnrollmentPanel(t:Copy,preview:Boolean,session:OperatorSession?,onBa
     input(form.phone,t.of("Emergency contact phone *","Téléphone d'urgence *")){form=form.copy(phone=it)}
     HorizontalDivider()
     Text(t.of("Assign a new RFID card","Assigner une nouvelle carte RFID"),fontWeight=FontWeight.Bold)
-    Text(t.of("Tap the UID field, then scan with a USB-C HID keyboard RFID reader. The reader must output a card ID as text. Alternatively use the simulator.","Touchez le champ UID et lisez une carte avec un lecteur RFID USB-C de type clavier HID. Vous pouvez aussi utiliser le simulateur."),fontSize=12.sp)
+    Text(t.of("Use the internal 125 kHz reader below, or tap the UID field for a USB-C HID keyboard reader. Confirm the format in Device Settings before assigning cards.",
+        "Utilisez le lecteur interne 125 kHz ci-dessous ou le champ UID avec un lecteur USB-C de type clavier. Confirmez le format dans les paramètres avant l'assignation."),fontSize=12.sp)
+    Lf125ReaderPanel(reader,preview,hexIds,t::of,onCard={
+        if(!saving) {
+            form=form.copy(uid=if(hexIds)it.hex40 else it.decimal32)
+            status=t.of("Physical card ID received — not yet assigned.","Identifiant physique reçu — pas encore assigné.")
+        }
+    })
     input(form.uid,t.of("Card UID / scan here *","UID de la carte / lecture ici *")){form=form.copy(uid=it);status=""}
-    OutlinedButton(onClick={form=form.copy(uid="0008471932");status=t.of("SIMULATED UID — not validated","UID SIMULÉ — non validé")},modifier=Modifier.fillMaxWidth()) {
+    if(preview && BuildConfig.DEBUG) OutlinedButton(onClick={form=form.copy(uid="0008471932");status=t.of("SIMULATED UID — not validated","UID SIMULÉ — non validé")},modifier=Modifier.fillMaxWidth()) {
         Text(t.of("Simulate new card scan","Simuler une nouvelle carte"))
     }
     Button(onClick={
         if(preview || session == null) {
             status=t.of("PREVIEW ONLY — no database lookup or save.","APERÇU SEULEMENT — aucune vérification ou sauvegarde.")
         } else {
+            val submitted=form
+            reader.stop()
             saving=true
             scope.launch {
                 try {
-                    val record=submitWorker(session.backendToken,form)
+                    val record=submitWorker(session.backendToken,submitted)
                     status=t.of("Saved worker and assigned RFID card: ","Travailleur inscrit et carte assignée : ")+record
                 } catch(e:Exception) { status=e.message ?: t.of("Registration failed","Échec d'inscription") }
                 finally { saving=false }

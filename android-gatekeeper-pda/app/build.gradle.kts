@@ -19,12 +19,30 @@ android {
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"692227456733-b54n153n7dgs13iuuhajnb4n6ae3bl8i.apps.googleusercontent.com\"")
         buildConfigField("String", "GOOGLE_ANDROID_CLIENT_ID", "\"692227456733-p1ihhm9fustt88f2trjviual3qhb6pro.apps.googleusercontent.com\"")
     }
+    // Keep x86/emulator UI builds installable without ARM-only supplier binaries.
+    flavorDimensions += "reader"
+    productFlavors {
+        create("preview") {
+            dimension = "reader"
+            buildConfigField("boolean", "LF125_HARDWARE_ENABLED", "false")
+        }
+        create("pda") {
+            dimension = "reader"
+            buildConfigField("boolean", "LF125_HARDWARE_ENABLED", "true")
+            ndk { abiFilters += "arm64-v8a" }
+        }
+    }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    buildTypes {
+        getByName("release") {
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
 }
 
 dependencies {
