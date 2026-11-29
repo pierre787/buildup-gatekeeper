@@ -1,10 +1,12 @@
 ---
 name: Edge operating requirements
-description: User-confirmed infrastructure, authentication and outage requirements for GateKeeper Edge.
+description: User-confirmed Pi/relay hardware, infrastructure, authentication and outage requirements for GateKeeper Edge.
 ---
 
 For GateKeeper Edge:
 
+- The user selected an “RPI 4+” with 4 GB onboard RAM and a 32 GB memory/storage card. Confirm the exact board model and card format rather than assuming them.
+- Use a DIN-rail relay board with eight relays, connected to the Pi's 40-pin GPIO header. The user supplied a reference photograph; the board model, control protocol, pin mapping and electrical requirements remain unverified.
 - UPS will be provided at the site.
 - Wi-Fi will be provided.
 - No Google authentication; strong local authentication is acceptable.
@@ -15,3 +17,5 @@ For GateKeeper Edge:
 **Why:** The user explicitly confirmed these requirements while reviewing the local Raspberry Pi architecture.
 
 **How to apply:** Keep site identity checks, access processing and the operational database local. Twilio and remote-access connectivity must not block access operations. Apply the local-authentication decision to Edge; preserve the existing cloud baseline rather than changing its Google authentication as part of these notes.
+
+The selected hardware supersedes the assistant's earlier Pi 5/8 GB/NVMe recommendation. Do not reuse the imported four-relay Sequent driver or assume that a 40-pin connection means direct GPIO relay control; verify the actual eight-relay board before implementing or energizing it.

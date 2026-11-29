@@ -1,4 +1,4 @@
 - [Google origin verification](google-origin-verification.md) — verify Google login at the public HTTPS preview origin, not the screenshot tool's localhost origin.
 - [PDA hardware target](pda-hardware-target.md) — user confirmed both 125 and 134 kHz readers; GateKeeper uses the supplier's 125 kHz SDK.
 - [Git delivery](git-delivery.md) — use Git for this project’s updates rather than offering ZIP delivery.
-- [Edge operating requirements](edge-operating-requirements.md) — site supplies UPS/Wi-Fi; Edge uses local auth and Twilio; internet loss may stop SMS/remote access, never on-site access.
+- [Edge operating requirements](edge-operating-requirements.md) — Pi 4-class/4 GB RAM/32 GB card, eight relays, site UPS/Wi-Fi, local auth and Twilio; access survives WAN loss.
