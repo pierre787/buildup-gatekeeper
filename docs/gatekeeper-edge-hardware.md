@@ -4,10 +4,10 @@
 
 | Component | Recorded specification |
 | --- | --- |
-| Raspberry Pi | Described by the user as **“RPI 4+”**; exact model marking remains to be confirmed |
-| Onboard memory | **4 GB RAM** |
-| Existing card storage | **32 GB memory/storage card**; exact format, endurance grade, model and final role remain to be confirmed |
-| Selected production storage | **One USB SSD**, confirmed by the user; model and capacity not specified |
+| Raspberry Pi | **Raspberry Pi 5**, replacing the former Pi 4-class selection; exact kit to be confirmed |
+| Onboard memory | **Not yet selected for Pi 5**; the former 4 GB specification applied to the Pi 4 |
+| Previously specified card | **32 GB memory/storage card**; whether it is retained for setup/recovery in the Pi 5 installation remains to be confirmed |
+| Selected production storage | **SSD attached to the Pi 5**, described by the user as “SSD on board”; kit, interface/adapter, model and capacity not specified |
 | Planned backup storage | **A separate USB flash drive**, as proposed by the user; model and capacity not specified |
 | Relay assembly | **DIN-rail relay board with eight relays** |
 | Pi connection | **40-pin GPIO header**, as specified by the user |
@@ -17,8 +17,24 @@
 | Site router | **TP-Link Archer A6, Wi-Fi 5**, described by the user as up to 1.2 Gbps with a 1 Gbps WAN port |
 | Wired distribution | Site PoE switch connected to an Archer A6 LAN port |
 | Wireless terminals | **Two Android PDAs** connected to `Gatekeeper` |
+| Manager workstation | Laptop connected by site Wi-Fi |
+| Wall display | TV wall PC connected by Ethernet; browser access to the local app |
 
-This is the selected Edge hardware baseline. It supersedes the earlier proposed Pi 5/8 GB/NVMe configuration, not the preserved cloud version or the existing BLE timestamp rules.
+This is the selected Edge hardware baseline. The Pi 5/SSD choice supersedes the former Pi 4 and USB-production-SSD plan, not the preserved cloud version or the existing BLE timestamp rules. RAM and storage capacities from earlier recommendations are not confirmed purchases.
+
+## Pi 5 SSD and relay-board compatibility
+
+A standard Pi 5 does not have an integrated SSD socket. The selected kit must supply a suitable SSD connection, such as a compatible PCIe-to-M.2 NVMe adapter; confirm the exact interface rather than treating every M.2 drive as compatible.
+
+Before purchasing or assembling the kit, verify:
+
+- SSD model, supported interface, adapter and boot support.
+- Whether the adapter uses the GPIO header for power or mounting and how the eight-relay board will connect at the same time.
+- Header access, mounting positions and clearance for the adapter, relay board, cooling and enclosure.
+- Pi 5 power-supply requirements and total power budget, including the backup device.
+- Actual relay driver/protocol support on Pi 5; a mechanical 40-pin fit alone does not establish software or electrical compatibility.
+
+No kit, GPIO layout, cooling arrangement or relay driver has been validated.
 
 ## Intended site network
 
@@ -70,11 +86,11 @@ Do not assume that the imported four-relay Sequent adapter supports this board. 
 
 ## Production storage and daily backups
 
-The user selected a **USB SSD for production**, replacing the initial production USB flash-drive proposal. A **separate USB flash drive remains planned for backups**. An automated backup script must run **every day**.
+The user selected a **Pi 5 with an attached SSD for production**, replacing the previous USB-production-SSD choice. A **separate USB flash drive remains planned for backups**. An automated backup script must run **every day**.
 
 The SSD is intended for the production PostgreSQL workload. Confirm both drives' models and capacities, and validate the backup flash drive's endurance and restore performance before deployment.
 
-A suggested layout is to keep the operating system on the existing card, put PostgreSQL data and WAL on the production USB device, and write backups to the second USB device. This layout has not been configured. Check the Pi's power budget, USB enclosure compatibility and whether a powered hub is needed.
+A proposed layout is to boot and run the operating system and PostgreSQL data/WAL from the SSD, subject to the selected kit's boot support, and write daily backups to the separate USB device. The earlier 32 GB card could serve as setup/recovery media if retained. This layout has not been configured or authorized for formatting or data migration.
 
 The future backup implementation should:
 
@@ -95,7 +111,7 @@ This update records the backup requirement; no backup script or timer has yet be
 
 ## Software and storage implications
 
-- A Pi 4-class device with 4 GB RAM is a reasonable lab candidate for the proposed local services, subject to measurement with the actual gateway traffic and workload.
+- Validate the Pi 5 configuration with the actual gateway traffic and workload after selecting RAM, SSD and cooling; do not treat the change of board as a performance acceptance test.
 - Bounded BLE retention, log rotation, free-space monitoring and separate backups remain necessary on the selected production storage. Continuous raw BLE storage must not be allowed to grow without limit.
 - Card endurance and recoverability should be validated; a UPS reduces abrupt power-loss risk but does not eliminate flash wear or replace backups.
 - Confirm that the site's UPS powers the required network, gateways and signalling equipment as well as the Pi, and that local Wi-Fi continues functioning without WAN connectivity.
@@ -103,6 +119,6 @@ This update records the backup requirement; no backup script or timer has yet be
 
 ## Verification status
 
-Specifications above were supplied by the user. Exact Pi identification, relay-board documentation, physical fit, storage suitability, wiring, GPIO behaviour and on-device performance remain **unverified**.
+Selections above were supplied by the user. The exact Pi 5 kit, RAM, SSD adapter/capacity, relay-board documentation, physical fit, storage suitability, wiring, GPIO behaviour and on-device performance remain **unverified**.
 
 This update documents equipment only; it does not start the Edge conversion or authorize physical relay activation.
