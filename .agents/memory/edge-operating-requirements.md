@@ -9,6 +9,7 @@ For GateKeeper Edge:
 - The Pi 5 SSD replaces the earlier USB-connected production SSD choice. Only one USB flash drive is needed, used exclusively for backups; its model and capacity were not specified.
 - The site time zone is Montréal, Canada: use `America/Toronto` (Eastern Time, EST/EDT). Automated backups must run at local midnight (00:00) and noon (12:00) every day, following daylight-saving changes rather than a fixed UTC offset.
 - The user cancelled Waveshare RPi Relay Board (B) because of Pi cooling and available-space issues, then selected a four-channel replacement by photograph (CH1–CH4). Its exact model, interface specifications, quantity and compatibility remain unconfirmed. Do not carry the cancelled board's GPIO mapping, active-low polarity or header arrangement into the replacement design, or assume the earlier eight-relay count.
+- The user supplied relay pins “22,23,24,25”. Preserve these as reported board labels pending numbering confirmation, not automatically BCM or physical header numbers. The photo appears to use wiringPi labels; manufacturer/hardware verification remains required.
 - UPS will be provided at the site.
 - Wi-Fi will be provided. The site SSID is exactly `Gatekeeper` (case-sensitive).
 - The user selected a TP-Link Archer A6 Wi-Fi 5 router (described as up to 1.2 Gbps, with a 1 Gbps WAN port), routing the Starlink connection to the site's PoE switch and providing `Gatekeeper` Wi-Fi for two Android PDAs.

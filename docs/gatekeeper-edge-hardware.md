@@ -10,7 +10,7 @@
 | Selected production storage | **SSD attached to the Pi 5**, described by the user as “SSD on board”; kit, interface/adapter, model and capacity not specified |
 | Planned backup storage | **One USB flash drive, exclusively for backups**; model and capacity not specified |
 | Relay assembly | **User-selected four-channel board shown below**, labelled CH1–CH4. Exact manufacturer/model and quantity are unconfirmed; do not assume the earlier eight-relay arrangement |
-| Relay interface | Photo shows a Pi-style header and jumper area; exact pin mapping, supply, logic levels and driver compatibility remain unverified. Do not reuse the cancelled board's specifications |
+| Relay interface | User reports pins **22, 23, 24, 25**; photograph shows P22–P25 labels consistent with wiringPi numbering. See the provisional conversion below; supply, polarity, actual wiring and Pi 5 driver compatibility remain unverified |
 | UPS | Provided at the site |
 | Wi-Fi | Provided at the site; SSID: **`Gatekeeper`** (case-sensitive) |
 | Internet connection | Starlink; exact hardware and Ethernet handoff remain to be confirmed |
@@ -73,7 +73,26 @@ The user selected this replacement from the supplied photograph:
 
 ![User-selected four-channel relay board, exact model pending](hardware/selected-four-channel-relay.png)
 
-The photograph shows four channels labelled CH1–CH4 with NC/COM/NO contact terminals. Exact manufacturer/model, control-pin numbering convention, jumpers, supply requirements, logic levels, active polarity and Pi 5 driver support require the product link or manual. Do not infer BCM pin numbers or safe load ratings from this photograph.
+The photograph shows four channels labelled CH1–CH4 with NC/COM/NO contact terminals. The user supplied the relay pins as **22, 23, 24, 25**. The photograph's jumper labels pair CH1 with P25, CH2 with P24, CH3 with P23 and CH4 with P22; the header labelling is consistent with **wiringPi numbering**, not physical header numbering.
+
+The user's additional close-up confirms that printed channel order:
+
+![User-provided close-up of P25/CH1, P24/CH2, P23/CH3 and P22/CH4](hardware/relay-pin-label-closeup.png)
+
+### Provisional pin interpretation — not wiring approval
+
+If those Pxx labels use wiringPi numbering, the conversion is:
+
+| Relay channel shown | Board / wiringPi label | BCM GPIO | Physical 40-pin header position |
+| --- | --- | --- | --- |
+| CH1 | P25 | [26](https://pinout.xyz/pinout/pin37_gpio26) | 37 |
+| CH2 | P24 | [19](https://pinout.xyz/pinout/pin35_gpio19) | 35 |
+| CH3 | P23 | [13](https://pinout.xyz/pinout/pin33_gpio13) | 33 |
+| CH4 | P22 | [6](https://pinout.xyz/pinout/pin31_gpio6) | 31 |
+
+These standard numbering conversions are reference-checked; the exact board wiring and jumper configuration are not. Do not configure BCM GPIO 22–25 merely because the board labels say P22–P25, and do not interpret them as physical header pins. The channel-to-red/green/buzzer assignments remain undecided.
+
+Exact manufacturer/model, numbering convention, jumper routing, supply requirements, logic levels, active polarity, safe load ratings and Pi 5 driver support still require the product documentation and hardware verification. This does not select a wiringPi software dependency or authorize energizing any relay.
 
 Cooling/enclosure/SSD-adapter clearance and safe boot/crash/power-loss states remain to be verified. Selecting this photo does not establish that the previous cooling/space constraints are resolved. No driver or wiring has been approved.
 
