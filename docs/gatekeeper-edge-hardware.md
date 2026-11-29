@@ -19,6 +19,7 @@
 | Wireless terminals | **Two Android PDAs** connected to `Gatekeeper` |
 | Manager workstation | Laptop connected by site Wi-Fi |
 | Wall display | TV wall PC connected by Ethernet; browser access to the local app |
+| Site time zone | **Montréal, Canada — `America/Toronto`**, Eastern Time with EST/EDT changes |
 
 This is the selected Edge hardware baseline. The Pi 5/SSD choice supersedes the former Pi 4 and USB-production-SSD plan, not the preserved cloud version or the existing BLE timestamp rules. RAM and storage capacities from earlier recommendations are not confirmed purchases.
 
@@ -90,7 +91,7 @@ Do not use the imported four-relay Sequent adapter for this board. The vendor's 
 
 The user selected a **Pi 5 with an attached SSD for production**, replacing the previous USB-production-SSD choice. **Only one USB flash drive is needed, used exclusively for backups.** Automated backups must run at **midnight (00:00) and noon (12:00) every day**.
 
-Interpret the requested hours as site-local wall-clock times, subject to confirming the site's actual time zone before configuring the scheduler; do not silently substitute UTC or infer the site time zone from the operator's laptop.
+The user confirmed **Montréal, Canada** as the site time zone. Configure scheduling explicitly with **`America/Toronto`**, which covers Montréal's Eastern Time and EST/EDT transitions. Interpret midnight and noon as local wall-clock times, not fixed UTC hours. The Pi scheduler has not yet been configured.
 
 The SSD is intended for the production PostgreSQL workload. Confirm both drives' models and capacities, and validate the backup flash drive's endurance and restore performance before deployment.
 
@@ -98,7 +99,7 @@ A proposed layout is to boot and run the operating system and PostgreSQL data/WA
 
 The future backup implementation should:
 
-- Run locally at 00:00 and 12:00 every day without internet, using a supervised scheduler such as a persistent systemd timer with catch-up after a missed run and an explicitly confirmed site time zone.
+- Run locally at 00:00 and 12:00 every day in `America/Toronto` without internet, using a supervised scheduler such as a persistent systemd timer with catch-up after a missed run.
 - Use a PostgreSQL-consistent backup method, such as `pg_dump` custom format, while normal scanning continues. Do not copy a live database directory as if it were a valid database backup.
 - Include the database and the application/device configuration needed for recovery, with sensitive material protected and recovery keys stored separately.
 - Verify the intended production and backup devices using stable identifiers and actual mount status. If the backup device is missing, fail visibly rather than writing into an empty mount directory on the system card.

@@ -7,7 +7,7 @@ For GateKeeper Edge:
 
 - The user changed the Edge target to a Raspberry Pi 5 with an “SSD on board”. The exact kit, SSD interface/adapter, RAM and SSD capacity have not been selected; do not carry the former Pi 4's 4 GB RAM specification forward as confirmed.
 - The Pi 5 SSD replaces the earlier USB-connected production SSD choice. Only one USB flash drive is needed, used exclusively for backups; its model and capacity were not specified.
-- Automated backups must run at midnight (00:00) and noon (12:00) every day. The site's scheduling time zone remains to be confirmed before configuration.
+- The site time zone is Montréal, Canada: use `America/Toronto` (Eastern Time, EST/EDT). Automated backups must run at local midnight (00:00) and noon (12:00) every day, following daylight-saving changes rather than a fixed UTC offset.
 - The user identified the eight-relay DIN-rail board as Waveshare RPi Relay Board (B) and supplied its official wiki. Manufacturer documentation specifies direct GPIO control, active-low inputs and a default channel pin map; this is not the imported Sequent/I²C board. Physical revision, Pi 5 operation, wiring and safe startup remain unverified.
 - UPS will be provided at the site.
 - Wi-Fi will be provided. The site SSID is exactly `Gatekeeper` (case-sensitive).
