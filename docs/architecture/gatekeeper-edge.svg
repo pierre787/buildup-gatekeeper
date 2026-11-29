@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1640" viewBox="0 0 1800 1640" role="img" aria-labelledby="title description">
   <title id="title">GateKeeper Edge — proposed complete architecture</title>
-  <desc id="description">Android-first Gatekeeper PDA and Gatekeeper View connect to a local Pi 5 with SSD. Local MQTT, database, web API and gate processing remain operational without WAN. Remote viewer and Twilio use Starlink and require internet. One USB backup drive runs at midnight and noon Montreal time. Relay replacement and several hardware and remote-access choices remain undecided.</desc>
+  <desc id="description">Android-first Gatekeeper PDA and Gatekeeper View connect to a local Pi 5 with SSD. Local MQTT, database, web API and gate processing remain operational without WAN. Remote viewer uses a separate authenticated read-only HTTPS route; Raspberry Pi Connect is restricted to the support account only. Both paths and Twilio require internet. One USB backup drive runs at midnight and noon Montreal time. Relay replacement and the viewer connection provider remain undecided.</desc>
   <defs>
     <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse"><path d="M0,0 L9,4.5 L0,9 Z" fill="#506578"/></marker>
     <marker id="wanArrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse"><path d="M0,0 L9,4.5 L0,9 Z" fill="#2870b5"/></marker>
@@ -44,6 +44,10 @@
   <text x="925" y="337" class="small">Outbound-established secure route</text>
   <path d="M1230 395 H1515 V304" class="wan"/>
   <text x="1300" y="359" class="small">Outbound SMS API</text>
+  <rect x="60" y="355" width="450" height="80" rx="12" fill="#eef5fc" stroke="#9fbfdd"/>
+  <text x="82" y="386" class="body" style="font-weight:700">Pi Connect — support only</text>
+  <text x="82" y="417" class="small">support@thingsfactory.com only</text>
+  <path d="M510 395 H566" class="wan"/>
   <rect x="570" y="355" width="660" height="80" rx="12" fill="#eef5fc" stroke="#9fbfdd"/>
   <text x="595" y="388" class="heading">Starlink — internet handoff</text>
   <text x="595" y="417" class="small">Exact kit / Ethernet / bypass arrangement to verify</text>
@@ -91,7 +95,7 @@
   <text x="595" y="977" class="small">Timestamp ordering · idempotency · role / site checks</text>
   <path d="M592 995 H1208" stroke="#dce5ea"/>
   <text x="595" y="1030" class="heading">Independent workers / local adapters</text>
-  <text x="595" y="1059" class="small">SMS outbox · relay driver TBD · remote tunnel connector</text>
+  <text x="595" y="1059" class="small">SMS outbox · relay TBD · viewer connector · Pi Connect</text>
   <path d="M592 1078 H1208" stroke="#dce5ea"/>
   <text x="595" y="1110" class="body">Local React web UI · NTP / RTC · systemd</text>
   <text x="595" y="1140" class="small">UTC event times · site schedules: America/Toronto</text>

@@ -63,7 +63,7 @@ Installation and acceptance checks:
 - Verify PDA Wi-Fi coverage at actual work positions and that Android stays connected to the site network when it reports no internet.
 - Test operation with the Starlink/WAN link disconnected while leaving the local router, switch and Pi powered. DHCP, local web access, authentication and BLE/RFID processing must not depend on WAN availability in the completed Edge edition.
 - Include the Archer, switch, Pi and required gateway/signalling power in the UPS coverage. Validate each PoE device's power compatibility; a standard Pi Ethernet connection alone does not provide PoE power.
-- Keep database and MQTT ports off the public internet. The remote-access method remains a separate customer decision.
+- Keep database and MQTT ports off the public internet. Raspberry Pi Connect is selected for restricted support access; the separate HTTPS route for off-site Gatekeeper View remains to be selected and configured.
 
 The stated Wi-Fi speed is the user's equipment specification, not a measured application-throughput guarantee. No router configuration or network acceptance test has been performed by documenting this layout.
 

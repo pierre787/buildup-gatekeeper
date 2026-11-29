@@ -4,7 +4,9 @@
 
 **Confirmed remote-support decision:** Use **Raspberry Pi Connect**, with access restricted to **support@thingsfactory.com**. This records the required restriction; no account has been linked or access configured.
 
-Pi Connect provides remote shell/screen-sharing sessions, not the native viewer app's HTTPS API endpoint. Whether off-site Gatekeeper View access is still required needs clarification. The diagram's earlier public viewer/tunnel path is provisional and must not be interpreted as approval to expose it or grant other users remote access. On Raspberry Pi OS Lite, Connect supports remote shell; screen sharing requires a compatible desktop setup. See the [official Pi Connect documentation](https://www.raspberrypi.com/documentation/services/connect.html).
+**Confirmed supervisor decision:** Keep off-site Gatekeeper View access. It uses a separate authenticated, read-only HTTPS API route; its provider/domain remain undecided. Supervisors receive no Pi Connect or remote operating-system access.
+
+Pi Connect provides remote shell/screen-sharing sessions, not the native viewer app's HTTPS API endpoint. On Raspberry Pi OS Lite, Connect supports remote shell; screen sharing requires a compatible desktop setup. Neither access path has been configured or deployed by documenting these requirements. See the [official Pi Connect documentation](https://www.raspberrypi.com/documentation/services/connect.html).
 
 This consolidates the user's confirmed Edge requirements. It preserves the cloud-oriented version and does not authorize migration, purchases, relay activation or deployment. Some services below are recommendations awaiting implementation, not current capabilities.
 
@@ -68,7 +70,8 @@ Recommended network configuration, not yet configured:
 | RFID processing | Shared API/domain services | Validate operator/device/card/site, record idempotent scans and permitted IN/OUT events |
 | Notification worker | Independent process backed by a database outbox | Evaluate approved alerts and dispatch Twilio requests without blocking scans |
 | Relay adapter | Interface/language chosen after replacement hardware | Translate authorized local commands; preserve verified safe behaviour |
-| Remote connector | Secure outbound HTTPS tunnel is a candidate | Publish only the approved remote interface without requiring a user VPN |
+| Remote support | Raspberry Pi Connect, restricted support account | Support sessions only; no supervisor access. Lite OS supports shell; desktop requires a compatible setup |
+| Remote viewer connector | Secure outbound HTTPS tunnel is a candidate | Separate authenticated, read-only supervisor API; provider/domain still undecided |
 | Clock service | Local NTP, Pi clock and suitable RTC backup arrangement | Common gateway time without mandatory public internet NTP |
 | Backup job | Local script and persistent systemd timer | Consistent, versioned backups to the single backup USB |
 
@@ -132,6 +135,16 @@ Keep worker/site/credential assignments, approved identities/devices, raw and no
 
 ## 6. Remote viewing and SMS
 
+Remote support and supervisor viewing are separate security boundaries:
+
+```text
+support@thingsfactory.com
+    -> Raspberry Pi Connect
+    -> authorized support session on the Pi
+```
+
+Only that account is permitted Pi Connect access. Supervisor accounts do not grant support sessions, and support access is not a shared credential embedded in either mobile app.
+
 ```text
 Supervisor Android app (iOS later)
     -> HTTPS public hostname
@@ -148,7 +161,7 @@ Pi alert decision
 
 An app does not make a private LAN address reachable from outside. A public HTTPS/tunnel route is a candidate for the no-user-VPN experience; the provider/domain/access layer remain unselected. Database and MQTT ports stay private. External users still authenticate securely; merely installing an app provides no access.
 
-No AWS is required. A tunnel provider and Twilio are nevertheless external services: the tunnel carries remote traffic, and Twilio processes SMS content. This is local site processing/storage, not a claim that the entire communication path is cloud-free.
+No AWS is required. Pi Connect, the eventual viewer connection provider and Twilio are nevertheless external services. Pi Connect handles support connectivity, a viewer tunnel would carry app traffic, and Twilio processes SMS content. This is local site processing/storage, not a claim that the entire communication path is cloud-free.
 
 During an outage, notification delivery can wait. The outbox needs controlled retries, duplicate suppression, local status, and an approved policy for expired or superseded alerts so old alerts are not misrepresented as current when connectivity returns. Recipients, thresholds, escalation and retention remain to be finalized.
 
@@ -172,8 +185,8 @@ Drive models/capacities, retention periods, power budget and recovery-time objec
 
 | Failure | Expected behaviour in the completed Edge design |
 | --- | --- |
-| Starlink / WAN unavailable | Local BLE/RFID/API/browser operations continue; remote viewing and Twilio delivery unavailable |
-| Tunnel or Twilio unavailable | Local operations unaffected; appropriate remote/notification status and retries |
+| Starlink / WAN unavailable | Local BLE/RFID/API/browser operations continue; Pi Connect support, remote viewing and Twilio delivery unavailable |
+| Viewer connection, Pi Connect or Twilio unavailable | Local operations unaffected; failed external service does not block other independent paths |
 | Public Google service unavailable | No Edge operational dependency |
 | PDA Wi-Fi/local API path unavailable | Wired BLE may continue; PDA must distinguish pending/unconfirmed scans from recorded results |
 | A BLE gateway or clock becomes unreliable | Flag degraded/stale/ambiguous evidence; never invent certainty |
@@ -204,7 +217,7 @@ The proposed Edge branch is `edge/local-first`; this sketch does not create it, 
 
 1. Pi 5 RAM, SSD/adapter/enclosure/cooling, backup capacity and actual UPS coverage/runtime.
 2. Replacement relay module, interface, loads, logical channel assignments and verified safe states; the Waveshare board remains cancelled.
-3. Public hostname, remote-access/tunnel provider, certificate/provisioning and remote login protection.
+3. Viewer public hostname/HTTPS connection provider, certificates and remote login protection; Pi Connect is already selected for restricted support access.
 4. Browser/display/provisioning account arrangements alongside the two app-only operational roles.
 5. Gateway payload/clock validation, cross-source BLE/RFID reconciliation and alert policies.
 6. Retention, backup encryption/key custody, restore testing and recovery objectives.
