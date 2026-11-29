@@ -60,6 +60,8 @@ Site Supervisor
 
 An off-site mobile app still requires a reachable, secured HTTPS endpoint. Installing an app does not bypass NAT or make a private LAN address reachable from outside. An outbound tunnel is a possible implementation, not a provider already selected or provisioned.
 
+**Confirmed update:** Raspberry Pi Connect is the selected remote-support method, restricted to **support@thingsfactory.com**. This is a requirement, not configured access. It does not provide an HTTPS API endpoint for Gatekeeper View. Clarify whether supervisors still need off-site viewing before selecting or exposing any separate mobile-app remote route; the earlier tunnel suggestion is not authorization.
+
 If site internet fails, remote viewing may be unavailable as already accepted; local BLE/RFID access operations must continue. Do not promise fresh remote information during an outage.
 
 ## Authorization requirements

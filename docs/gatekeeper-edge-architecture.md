@@ -2,6 +2,10 @@
 
 **Status: proposed design for review, not an installed or fully tested system.**
 
+**Confirmed remote-support decision:** Use **Raspberry Pi Connect**, with access restricted to **support@thingsfactory.com**. This records the required restriction; no account has been linked or access configured.
+
+Pi Connect provides remote shell/screen-sharing sessions, not the native viewer app's HTTPS API endpoint. Whether off-site Gatekeeper View access is still required needs clarification. The diagram's earlier public viewer/tunnel path is provisional and must not be interpreted as approval to expose it or grant other users remote access. On Raspberry Pi OS Lite, Connect supports remote shell; screen sharing requires a compatible desktop setup. See the [official Pi Connect documentation](https://www.raspberrypi.com/documentation/services/connect.html).
+
 This consolidates the user's confirmed Edge requirements. It preserves the cloud-oriented version and does not authorize migration, purchases, relay activation or deployment. Some services below are recommendations awaiting implementation, not current capabilities.
 
 ![GateKeeper Edge architecture](architecture/gatekeeper-edge.svg)

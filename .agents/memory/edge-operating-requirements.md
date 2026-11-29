@@ -20,6 +20,7 @@ For GateKeeper Edge:
 - SMS notifications use Twilio.
 - No SMS and no remote access during an internet outage is acceptable, as long as the system continues working for on-site access, including BLE and RFID.
 - The Edge design does not use AWS.
+- Remote support must use Raspberry Pi Connect, restricted to the designated ThingsFactory support account only. The exact permitted account is documented in the architecture. Do not treat Connect as a native-app HTTPS API endpoint or assume a separate public viewer route is approved.
 
 **Why:** The user explicitly confirmed these requirements while reviewing the local Raspberry Pi architecture.
 
