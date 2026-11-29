@@ -55,3 +55,6 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Generated diagram/report exports; editable sources remain in docs.
+/generated-artifacts/
