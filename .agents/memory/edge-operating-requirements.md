@@ -6,6 +6,8 @@ description: User-confirmed Pi/relay hardware, infrastructure, authentication an
 For GateKeeper Edge:
 
 - The user selected an “RPI 4+” with 4 GB onboard RAM and a 32 GB memory/storage card. Confirm the exact board model and card format rather than assuming them.
+- The user plans to add two USB flash drives: one for production storage and one for backup storage. Drive models and capacities were not specified.
+- An automated backup script must run every day.
 - Use a DIN-rail relay board with eight relays, connected to the Pi's 40-pin GPIO header. The user supplied a reference photograph; the board model, control protocol, pin mapping and electrical requirements remain unverified.
 - UPS will be provided at the site.
 - Wi-Fi will be provided. The site SSID is exactly `Gatekeeper` (case-sensitive).
