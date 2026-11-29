@@ -10,7 +10,7 @@
 | Relay assembly | **DIN-rail relay board with eight relays** |
 | Pi connection | **40-pin GPIO header**, as specified by the user |
 | UPS | Provided at the site |
-| Wi-Fi | Provided at the site |
+| Wi-Fi | Provided at the site; SSID: **`Gatekeeper`** (case-sensitive) |
 
 This is the selected Edge hardware baseline. It supersedes the earlier proposed Pi 5/8 GB/NVMe configuration, not the preserved cloud version or the existing BLE timestamp rules.
 

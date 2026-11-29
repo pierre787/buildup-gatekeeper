@@ -8,7 +8,7 @@ For GateKeeper Edge:
 - The user selected an “RPI 4+” with 4 GB onboard RAM and a 32 GB memory/storage card. Confirm the exact board model and card format rather than assuming them.
 - Use a DIN-rail relay board with eight relays, connected to the Pi's 40-pin GPIO header. The user supplied a reference photograph; the board model, control protocol, pin mapping and electrical requirements remain unverified.
 - UPS will be provided at the site.
-- Wi-Fi will be provided.
+- Wi-Fi will be provided. The site SSID is exactly `Gatekeeper` (case-sensitive).
 - No Google authentication; strong local authentication is acceptable.
 - SMS notifications use Twilio.
 - No SMS and no remote access during an internet outage is acceptable, as long as the system continues working for on-site access, including BLE and RFID.
