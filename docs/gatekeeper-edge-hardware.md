@@ -7,7 +7,7 @@
 | Raspberry Pi | Described by the user as **“RPI 4+”**; exact model marking remains to be confirmed |
 | Onboard memory | **4 GB RAM** |
 | Existing card storage | **32 GB memory/storage card**; exact format, endurance grade, model and final role remain to be confirmed |
-| Planned production storage | **One USB flash drive**, as proposed by the user; model and capacity not specified |
+| Selected production storage | **One USB SSD**, confirmed by the user; model and capacity not specified |
 | Planned backup storage | **A separate USB flash drive**, as proposed by the user; model and capacity not specified |
 | Relay assembly | **DIN-rail relay board with eight relays** |
 | Pi connection | **40-pin GPIO header**, as specified by the user |
@@ -70,9 +70,9 @@ Do not assume that the imported four-relay Sequent adapter supports this board. 
 
 ## Production storage and daily backups
 
-The user plans two USB flash drives, one for production and one for backups, and requires an automated backup script to run **every day**.
+The user selected a **USB SSD for production**, replacing the initial production USB flash-drive proposal. A **separate USB flash drive remains planned for backups**. An automated backup script must run **every day**.
 
-**Recommendation, not a changed hardware selection:** prefer a quality USB SSD for the production PostgreSQL workload rather than an ordinary USB stick. A separate backup flash drive can be considered after checking its capacity, endurance and restore performance. Actual device selection remains to be agreed.
+The SSD is intended for the production PostgreSQL workload. Confirm both drives' models and capacities, and validate the backup flash drive's endurance and restore performance before deployment.
 
 A suggested layout is to keep the operating system on the existing card, put PostgreSQL data and WAL on the production USB device, and write backups to the second USB device. This layout has not been configured. Check the Pi's power budget, USB enclosure compatibility and whether a powered hub is needed.
 
