@@ -9,8 +9,8 @@
 | Previously specified card | **32 GB memory/storage card**; whether it is retained for setup/recovery in the Pi 5 installation remains to be confirmed |
 | Selected production storage | **SSD attached to the Pi 5**, described by the user as “SSD on board”; kit, interface/adapter, model and capacity not specified |
 | Planned backup storage | **One USB flash drive, exclusively for backups**; model and capacity not specified |
-| Relay assembly | **Replacement not yet selected.** Waveshare RPi Relay Board (B) was cancelled because of Pi cooling and available-space constraints; the previously requested eight-relay capacity remains a requirement to review with the replacement |
-| Relay interface | **Not yet selected.** The 40-pin connection and GPIO mapping belonged to the cancelled board and must not be assumed for its replacement |
+| Relay assembly | **User-selected four-channel board shown below**, labelled CH1–CH4. Exact manufacturer/model and quantity are unconfirmed; do not assume the earlier eight-relay arrangement |
+| Relay interface | Photo shows a Pi-style header and jumper area; exact pin mapping, supply, logic levels and driver compatibility remain unverified. Do not reuse the cancelled board's specifications |
 | UPS | Provided at the site |
 | Wi-Fi | Provided at the site; SSID: **`Gatekeeper`** (case-sensitive) |
 | Internet connection | Starlink; exact hardware and Ethernet handoff remain to be confirmed |
@@ -67,13 +67,23 @@ Installation and acceptance checks:
 
 The stated Wi-Fi speed is the user's equipment specification, not a measured application-throughput guarantee. No router configuration or network acceptance test has been performed by documenting this layout.
 
+## Selected four-channel relay board
+
+The user selected this replacement from the supplied photograph:
+
+![User-selected four-channel relay board, exact model pending](hardware/selected-four-channel-relay.png)
+
+The photograph shows four channels labelled CH1–CH4 with NC/COM/NO contact terminals. Exact manufacturer/model, control-pin numbering convention, jumpers, supply requirements, logic levels, active polarity and Pi 5 driver support require the product link or manual. Do not infer BCM pin numbers or safe load ratings from this photograph.
+
+Cooling/enclosure/SSD-adapter clearance and safe boot/crash/power-loss states remain to be verified. Selecting this photo does not establish that the previous cooling/space constraints are resolved. No driver or wiring has been approved.
+
 ## Cancelled relay-board reference
 
-**Waveshare RPi Relay Board (B) is no longer selected.** The user cancelled it because of Pi cooling and available-space issues. No replacement has been chosen; no GPIO or other relay interface is currently approved by this hardware selection.
+**Waveshare RPi Relay Board (B) is no longer selected.** The user cancelled it because of Pi cooling and available-space issues. The four-channel board pictured above is the selected replacement, but its exact identity and electrical interface still require confirmation.
 
 ![Historical user photograph of the cancelled eight-relay board](hardware/relay-board-reference.png)
 
-The photograph and [Waveshare technical reference](waveshare-relay-board-b.md) are retained as historical documentation only. Their direct-GPIO, active-low and pin-mapping details apply to that cancelled model, not an unknown replacement.
+The photograph and [Waveshare technical reference](waveshare-relay-board-b.md) are retained as historical documentation only. Their direct-GPIO, active-low and pin-mapping details apply to that cancelled model, not the newly selected board.
 
 Before selecting a replacement driver or connecting loads, obtain the actual replacement's documentation and verify:
 

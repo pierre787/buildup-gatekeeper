@@ -45,7 +45,7 @@ Starlink Ethernet handoff
                             +--> Manager laptop
 ```
 
-Confirmed infrastructure: Pi 5 with attached SSD, one backup USB flash drive, site UPS, Archer A6, PoE switch, two Android PDAs, manager laptop and TV wall PC. Pi RAM, SSD adapter/capacity, backup capacity and the exact Starlink handoff remain unconfirmed. The replacement relay module is undecided; **Waveshare RPi Relay Board (B) is cancelled**.
+Confirmed infrastructure: Pi 5 with attached SSD, one backup USB flash drive, site UPS, Archer A6, PoE switch, two Android PDAs, manager laptop and TV wall PC. Pi RAM, SSD adapter/capacity, backup capacity and the exact Starlink handoff remain unconfirmed. A **four-channel replacement relay board is selected by photograph**; its exact model/interface and compatibility require verification. See the [selected relay photograph and checks](gatekeeper-edge-hardware.md#selected-four-channel-relay-board). **Waveshare RPi Relay Board (B) remains cancelled**.
 
 Recommended network configuration, not yet configured:
 
@@ -69,7 +69,7 @@ Recommended network configuration, not yet configured:
 | BLE processing worker | TypeScript / MQTT.js | Decode observations, validate sources, order by event time, update state transactionally |
 | RFID processing | Shared API/domain services | Validate operator/device/card/site, record idempotent scans and permitted IN/OUT events |
 | Notification worker | Independent process backed by a database outbox | Evaluate approved alerts and dispatch Twilio requests without blocking scans |
-| Relay adapter | Interface/language chosen after replacement hardware | Translate authorized local commands; preserve verified safe behaviour |
+| Relay adapter | Selected four-channel board; exact model/interface/driver pending verification | Translate authorized local commands; preserve verified safe behaviour |
 | Remote support | Raspberry Pi Connect, restricted support account | Support sessions only; no supervisor access. Lite OS supports shell; desktop requires a compatible setup |
 | Remote viewer connector | Secure outbound HTTPS tunnel is a candidate | Separate authenticated, read-only supervisor API; provider/domain still undecided |
 | Clock service | Local NTP, Pi clock and suitable RTC backup arrangement | Common gateway time without mandatory public internet NTP |
@@ -216,7 +216,7 @@ The proposed Edge branch is `edge/local-first`; this sketch does not create it, 
 ## 11. Decisions still open
 
 1. Pi 5 RAM, SSD/adapter/enclosure/cooling, backup capacity and actual UPS coverage/runtime.
-2. Replacement relay module, interface, loads, logical channel assignments and verified safe states; the Waveshare board remains cancelled.
+2. Exact model/manual for the photograph-selected four-channel relay board, interface, quantities, loads, logical channel assignments and verified safe states; the former Waveshare board remains cancelled.
 3. Viewer public hostname/HTTPS connection provider, certificates and remote login protection; Pi Connect is already selected for restricted support access.
 4. Browser/display/provisioning account arrangements alongside the two app-only operational roles.
 5. Gateway payload/clock validation, cross-source BLE/RFID reconciliation and alert policies.
