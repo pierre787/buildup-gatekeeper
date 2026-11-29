@@ -9,7 +9,7 @@
 | Previously specified card | **32 GB memory/storage card**; whether it is retained for setup/recovery in the Pi 5 installation remains to be confirmed |
 | Selected production storage | **SSD attached to the Pi 5**, described by the user as “SSD on board”; kit, interface/adapter, model and capacity not specified |
 | Planned backup storage | **One USB flash drive, exclusively for backups**; model and capacity not specified |
-| Relay assembly | **DIN-rail relay board with eight relays** |
+| Relay assembly | **Waveshare RPi Relay Board (B)**, eight relays; vendor documents 35 mm DIN-rail mounting |
 | Pi connection | **40-pin GPIO header**, as specified by the user |
 | UPS | Provided at the site |
 | Wi-Fi | Provided at the site; SSID: **`Gatekeeper`** (case-sensitive) |
@@ -72,9 +72,11 @@ The stated Wi-Fi speed is the user's equipment specification, not a measured app
 
 The photograph is retained for layout and identification reference. It is not a wiring diagram, an exact model identification, or evidence of electrical compatibility.
 
-Before selecting a driver or connecting loads, obtain the actual model and manufacturer documentation and verify:
+The user supplied the [Waveshare RPi Relay Board (B) wiki](https://www.waveshare.com/wiki/RPi_Relay_Board_(B)). The vendor documents **direct GPIO control**, **active-low inputs** and the channel mapping. See the [verified vendor details and pin table](waveshare-relay-board-b.md).
 
-- How the relays are addressed: direct GPIO, I²C, SPI or another interface.
+Before selecting a driver or connecting loads, compare the physical board/revision against that documentation and verify:
+
+- The actual jumpers and GPIO connections match the documented default mapping.
 - Header orientation, pin allocation and any jumpers or address settings.
 - Board/coil power requirements, logic levels and isolation.
 - Which contact terminals are common, normally open and normally closed.
@@ -82,7 +84,7 @@ Before selecting a driver or connecting loads, obtain the actual model and manuf
 - Relay states at boot, during service restart and on power loss.
 - Mechanical fit and access to the required connectors.
 
-Do not assume that the imported four-relay Sequent adapter supports this board. No GPIO assignments or relay-control software have been selected or enabled from this photograph. Physical wiring and any hazardous-voltage work require appropriately qualified verification.
+Do not use the imported four-relay Sequent adapter for this board. The vendor's channel-to-pin mapping is documented, but GateKeeper's red/green/buzzer channel assignments have not been selected and no GPIO driver or relay-control software has been enabled. Physical wiring and any hazardous-voltage work require appropriately qualified verification.
 
 ## Production storage and twice-daily backups
 
@@ -122,6 +124,6 @@ This update records the backup requirement; no backup script or timer has yet be
 
 ## Verification status
 
-Selections above were supplied by the user. The exact Pi 5 kit, RAM, SSD adapter/capacity, relay-board documentation, physical fit, storage suitability, wiring, GPIO behaviour and on-device performance remain **unverified**.
+Selections above were supplied by the user. Waveshare's published control method, polarity and pin mapping have been reviewed; they are manufacturer specifications, not a completed hardware test. The exact Pi 5 kit, RAM, SSD adapter/capacity, physical fit, storage suitability, actual wiring, safe GPIO behaviour and on-device performance remain **unverified**.
 
 This update documents equipment only; it does not start the Edge conversion or authorize physical relay activation.
