@@ -14,6 +14,8 @@ For GateKeeper Edge:
 - The user selected a TP-Link Archer A6 Wi-Fi 5 router (described as up to 1.2 Gbps, with a 1 Gbps WAN port), routing the Starlink connection to the site's PoE switch and providing `Gatekeeper` Wi-Fi for two Android PDAs.
 - The manager's laptop will use Wi-Fi and the TV wall PC will use wired Ethernet; both need browser access to the local web application.
 - No Google authentication; strong local authentication is acceptable.
+- There are two operational user groups: Gate Agents use the Gatekeeper PDA app only; Site Supervisors use Gatekeeper View only, the iOS/Android dashboard and search/details app.
+- The user prefers dedicated installable mobile apps for Gatekeeper View as the more professional presentation. Do not substitute the earlier proposed PWA as the primary supervisor interface.
 - SMS notifications use Twilio.
 - No SMS and no remote access during an internet outage is acceptable, as long as the system continues working for on-site access, including BLE and RFID.
 - The Edge design does not use AWS.
