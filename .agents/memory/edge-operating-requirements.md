@@ -6,8 +6,8 @@ description: User-confirmed Pi/relay hardware, infrastructure, authentication an
 For GateKeeper Edge:
 
 - The user changed the Edge target to a Raspberry Pi 5 with an “SSD on board”. The exact kit, SSD interface/adapter, RAM and SSD capacity have not been selected; do not carry the former Pi 4's 4 GB RAM specification forward as confirmed.
-- The Pi 5 SSD replaces the earlier USB-connected production SSD choice. Keep the separate USB flash drive planned for backup storage; its model and capacity were not specified.
-- An automated backup script must run every day.
+- The Pi 5 SSD replaces the earlier USB-connected production SSD choice. Only one USB flash drive is needed, used exclusively for backups; its model and capacity were not specified.
+- Automated backups must run at midnight (00:00) and noon (12:00) every day. The site's scheduling time zone remains to be confirmed before configuration.
 - Use a DIN-rail relay board with eight relays, connected to the Pi's 40-pin GPIO header. The user supplied a reference photograph; the board model, control protocol, pin mapping and electrical requirements remain unverified.
 - UPS will be provided at the site.
 - Wi-Fi will be provided. The site SSID is exactly `Gatekeeper` (case-sensitive).

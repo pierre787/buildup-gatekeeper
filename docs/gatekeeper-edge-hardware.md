@@ -8,7 +8,7 @@
 | Onboard memory | **Not yet selected for Pi 5**; the former 4 GB specification applied to the Pi 4 |
 | Previously specified card | **32 GB memory/storage card**; whether it is retained for setup/recovery in the Pi 5 installation remains to be confirmed |
 | Selected production storage | **SSD attached to the Pi 5**, described by the user as “SSD on board”; kit, interface/adapter, model and capacity not specified |
-| Planned backup storage | **A separate USB flash drive**, as proposed by the user; model and capacity not specified |
+| Planned backup storage | **One USB flash drive, exclusively for backups**; model and capacity not specified |
 | Relay assembly | **DIN-rail relay board with eight relays** |
 | Pi connection | **40-pin GPIO header**, as specified by the user |
 | UPS | Provided at the site |
@@ -84,26 +84,29 @@ Before selecting a driver or connecting loads, obtain the actual model and manuf
 
 Do not assume that the imported four-relay Sequent adapter supports this board. No GPIO assignments or relay-control software have been selected or enabled from this photograph. Physical wiring and any hazardous-voltage work require appropriately qualified verification.
 
-## Production storage and daily backups
+## Production storage and twice-daily backups
 
-The user selected a **Pi 5 with an attached SSD for production**, replacing the previous USB-production-SSD choice. A **separate USB flash drive remains planned for backups**. An automated backup script must run **every day**.
+The user selected a **Pi 5 with an attached SSD for production**, replacing the previous USB-production-SSD choice. **Only one USB flash drive is needed, used exclusively for backups.** Automated backups must run at **midnight (00:00) and noon (12:00) every day**.
+
+Interpret the requested hours as site-local wall-clock times, subject to confirming the site's actual time zone before configuring the scheduler; do not silently substitute UTC or infer the site time zone from the operator's laptop.
 
 The SSD is intended for the production PostgreSQL workload. Confirm both drives' models and capacities, and validate the backup flash drive's endurance and restore performance before deployment.
 
-A proposed layout is to boot and run the operating system and PostgreSQL data/WAL from the SSD, subject to the selected kit's boot support, and write daily backups to the separate USB device. The earlier 32 GB card could serve as setup/recovery media if retained. This layout has not been configured or authorized for formatting or data migration.
+A proposed layout is to boot and run the operating system and PostgreSQL data/WAL from the SSD, subject to the selected kit's boot support, and write both scheduled backups to the single backup USB device. The earlier 32 GB card could serve as setup/recovery media if retained. This layout has not been configured or authorized for formatting or data migration.
 
 The future backup implementation should:
 
-- Run locally every day without internet, using a supervised scheduler such as a persistent systemd timer with catch-up after a missed run.
+- Run locally at 00:00 and 12:00 every day without internet, using a supervised scheduler such as a persistent systemd timer with catch-up after a missed run and an explicitly confirmed site time zone.
 - Use a PostgreSQL-consistent backup method, such as `pg_dump` custom format, while normal scanning continues. Do not copy a live database directory as if it were a valid database backup.
 - Include the database and the application/device configuration needed for recovery, with sensitive material protected and recovery keys stored separately.
 - Verify the intended production and backup devices using stable identifiers and actual mount status. If the backup device is missing, fail visibly rather than writing into an empty mount directory on the system card.
 - Avoid overlapping backup jobs, check free space, and publish a completed backup only after the backup and validation steps succeed.
 - Retain multiple dated versions according to agreed capacity and retention limits; never delete the last known-good backup before a replacement has been validated.
+- Include both date and time in backup identifiers so the midnight and noon versions do not overwrite one another.
 - Record the last successful backup and failures locally, independent of Twilio availability.
 - Include periodic restore tests into an isolated recovery database and documented recovery steps. A successful file copy or checksum alone is not proof that the application can be restored.
 
-Daily backups can leave approximately a day's worth of recent changes at risk after production-drive failure. If that is unacceptable, agree on more frequent backups or a suitable WAL-based recovery design.
+The requested schedule has a nominal 12-hour interval rather than a full day. Actual recovery exposure depends on the last successful backup, backup duration and any missed/failed runs; local daylight-saving changes can also alter elapsed intervals. This is not continuous replication or a guarantee of a maximum 12-hour data loss.
 
 Two devices attached to the same Pi provide separation against some storage failures, not protection against theft, fire, compromise or every shared electrical failure. Recommend an additional rotated/off-device copy where practical. Do not format drives, migrate data or run a restore over production without separate approval.
 
