@@ -1,0 +1,30 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "c6qpN8u2m2oNyPQjJgf4k"
+uri = "file://generated-artifacts/architecture/gatekeeper-edge.png"
+type = "image"
+title = "GateKeeper Edge — architecture sketch"
+description = "Proposed Android-first architecture showing the local site, Pi services, remote viewing, Twilio, relay placeholder and scheduled backups."
+logical_id = "37ae164d-c968-44b5-bcf4-c498f59c5059"
+content_hash = "sha256:9b20f7fcd6742fde2e3d24859fe3c3db8224d65912f13695af3985b010213243"
+size = 564742
+mtime_ms = 1795972420097
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:be4ffebe-0932-4f07-9ccd-30de21b667e2/37ae164d-c968-44b5-bcf4-c498f59c5059/6f7db990-5ccc-4552-935a-c46938a36302"
+storage_version_token = "1795972440313413"
+content_type = "image/png"
+
+[[outputs]]
+id = "s0uoreHrYBEEOPsWwbsEB"
+uri = "file://generated-artifacts/architecture/gatekeeper-edge.pdf"
+type = "pdf"
+title = "GateKeeper Edge — shareable architecture PDF"
+description = "Vector PDF of the architecture sketch for review with the customer. This is a proposed design, not a deployed system."
+logical_id = "5d80a73b-ef29-4fde-ae9d-1aa785f539e2"
+content_hash = "sha256:12b5a27860b07345103497a7ea7f2544abc4d561424299296f6f12a9034df3a7"
+size = 33917
+mtime_ms = 1795972420169
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:be4ffebe-0932-4f07-9ccd-30de21b667e2/5d80a73b-ef29-4fde-ae9d-1aa785f539e2/dea1e44b-fb0f-434e-83f6-2b8cbced883a"
+storage_version_token = "1795972441050646"
+content_type = "application/pdf"
