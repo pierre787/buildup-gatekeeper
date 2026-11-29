@@ -11,8 +11,42 @@
 | Pi connection | **40-pin GPIO header**, as specified by the user |
 | UPS | Provided at the site |
 | Wi-Fi | Provided at the site; SSID: **`Gatekeeper`** (case-sensitive) |
+| Internet connection | Starlink; exact hardware and Ethernet handoff remain to be confirmed |
+| Site router | **TP-Link Archer A6, Wi-Fi 5**, described by the user as up to 1.2 Gbps with a 1 Gbps WAN port |
+| Wired distribution | Site PoE switch connected to an Archer A6 LAN port |
+| Wireless terminals | **Two Android PDAs** connected to `Gatekeeper` |
 
 This is the selected Edge hardware baseline. It supersedes the earlier proposed Pi 5/8 GB/NVMe configuration, not the preserved cloud version or the existing BLE timestamp rules.
+
+## Intended site network
+
+```text
+Starlink Ethernet handoff
+          |
+          v
+Archer A6 WAN port
+          |
+          +-- LAN port --> PoE switch --> wired site equipment
+          |
+          +-- Wi-Fi SSID: Gatekeeper
+                    +-- Android PDA 1
+                    +-- Android PDA 2
+```
+
+The router, Starlink connection, PoE switch and two Wi-Fi PDAs are user-selected. Connecting the Pi and BLE gateways by Ethernet through the switch is the recommended Edge arrangement, subject to the actual equipment and power requirements.
+
+Installation and acceptance checks:
+
+- Confirm the Archer A6 hardware revision/firmware and the Ethernet handoff required by the actual Starlink equipment. Do not assume a particular Starlink adapter or bypass configuration.
+- Use the Archer's WAN port for the Starlink handoff and a LAN port for the PoE-switch uplink.
+- Allow both PDAs to reach the Pi's local HTTPS API. An isolated guest SSID or restrictive client-isolation setting must not prevent the required local connection.
+- Reserve stable local addresses for the Pi and gateways and verify local name resolution without internet.
+- Verify PDA Wi-Fi coverage at actual work positions and that Android stays connected to the site network when it reports no internet.
+- Test operation with the Starlink/WAN link disconnected while leaving the local router, switch and Pi powered. DHCP, local web access, authentication and BLE/RFID processing must not depend on WAN availability in the completed Edge edition.
+- Include the Archer, switch, Pi and required gateway/signalling power in the UPS coverage. Validate each PoE device's power compatibility; a standard Pi Ethernet connection alone does not provide PoE power.
+- Keep database and MQTT ports off the public internet. The remote-access method remains a separate customer decision.
+
+The stated Wi-Fi speed is the user's equipment specification, not a measured application-throughput guarantee. No router configuration or network acceptance test has been performed by documenting this layout.
 
 ## Relay-board reference photograph
 
