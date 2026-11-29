@@ -16,6 +16,7 @@ For GateKeeper Edge:
 - No Google authentication; strong local authentication is acceptable.
 - There are two operational user groups: Gate Agents use the Gatekeeper PDA app only; Site Supervisors use Gatekeeper View only, the iOS/Android dashboard and search/details app.
 - The user prefers dedicated installable mobile apps for Gatekeeper View as the more professional presentation. Do not substitute the earlier proposed PWA as the primary supervisor interface.
+- Delivery is Android-first: prioritize Gatekeeper View for Android alongside Gatekeeper PDA to complete the Android kit first. Gatekeeper View for iOS is a later phase, not cancelled.
 - SMS notifications use Twilio.
 - No SMS and no remote access during an internet outage is acceptable, as long as the system continues working for on-site access, including BLE and RFID.
 - The Edge design does not use AWS.

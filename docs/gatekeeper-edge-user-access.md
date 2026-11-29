@@ -7,9 +7,22 @@ The user clarified two distinct operational user groups and dedicated applicatio
 | User group | Application | Intended use |
 | --- | --- | --- |
 | **Gate Agents** | **Gatekeeper PDA only** | Authorized on-site gate workflows using the Android PDA and its 125 kHz RFID reader |
-| **Site Supervisors** | **Gatekeeper View only** | Dedicated installable **iOS and Android** viewer for dashboard information, search and authorized details |
+| **Site Supervisors** | **Gatekeeper View only** | Dedicated installable **Android viewer first**, with **iOS later**, for dashboard information, search and authorized details |
 
 The user prefers mobile apps as the more professional presentation. The earlier PWA suggestion is not the selected primary supervisor interface. This does not require choosing separate Swift/Kotlin implementations versus a shared mobile framework at this stage.
+
+## Delivery priority: Android first
+
+The user approved prioritizing the Android kit:
+
+1. Retain Gatekeeper PDA for Gate Agents and complete its required Edge integration.
+2. Deliver Gatekeeper View for Android for Site Supervisors.
+3. Verify both Android applications against the shared Pi backend with their separate permissions and correct outage behaviour.
+4. Deliver Gatekeeper View for iOS in a later phase; iOS has not been cancelled.
+
+Use a reusable viewer API so adding iOS does not require duplicating business rules or changing the role model. A working Android kit means the required backend interactions work, not merely that two sets of screens exist. Hardware acceptance remains separate from software-only checks.
+
+This section records sequencing, not a claim that the kit is complete or an instruction to begin implementation before the existing project approval/assignment gates are satisfied.
 
 ## Gatekeeper PDA
 
@@ -22,7 +35,7 @@ The user prefers mobile apps as the more professional presentation. The earlier 
 
 ## Gatekeeper View
 
-- Provide installable iOS and Android apps for Site Supervisors.
+- Deliver the installable Android app for Site Supervisors first; retain iOS as a later delivery phase.
 - Present dashboard information, search and authorized record details as read-only business functions.
 - Do not grant viewer accounts permission to submit operational scans, enroll/edit workers, change access permissions or issue relay commands.
 - Clearly show freshness, last update and disconnected/stale conditions. Cached information must never be presented as a live occupancy result.
@@ -39,7 +52,7 @@ Gate Agent
   -> Pi authorization, event processing and database
 
 Site Supervisor
-  -> Gatekeeper View / iOS or Android
+  -> Gatekeeper View / Android first, iOS later
   -> authenticated HTTPS
   -> approved remote connection when off site
   -> Pi's authorized read-only viewer API
