@@ -1,4 +1,4 @@
 - [Google origin verification](google-origin-verification.md) — verify Google login at the public HTTPS preview origin, not the screenshot tool's localhost origin.
 - [PDA hardware target](pda-hardware-target.md) — user confirmed both 125 and 134 kHz readers; GateKeeper uses the supplier's 125 kHz SDK.
 - [Git delivery](git-delivery.md) — use Git for this project’s updates rather than offering ZIP delivery.
-- [Edge operating requirements](edge-operating-requirements.md) — Pi 5/SSD, eight relays, one backup USB at midnight/noon, site UPS/Wi-Fi, local auth, Twilio; access survives WAN loss.
+- [Edge operating requirements](edge-operating-requirements.md) — Pi 5/SSD; Waveshare relay board cancelled for cooling/space; midnight/noon USB backups, local auth/Twilio; access survives WAN loss.

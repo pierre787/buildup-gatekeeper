@@ -8,7 +8,7 @@ For GateKeeper Edge:
 - The user changed the Edge target to a Raspberry Pi 5 with an “SSD on board”. The exact kit, SSD interface/adapter, RAM and SSD capacity have not been selected; do not carry the former Pi 4's 4 GB RAM specification forward as confirmed.
 - The Pi 5 SSD replaces the earlier USB-connected production SSD choice. Only one USB flash drive is needed, used exclusively for backups; its model and capacity were not specified.
 - The site time zone is Montréal, Canada: use `America/Toronto` (Eastern Time, EST/EDT). Automated backups must run at local midnight (00:00) and noon (12:00) every day, following daylight-saving changes rather than a fixed UTC offset.
-- The user identified the eight-relay DIN-rail board as Waveshare RPi Relay Board (B) and supplied its official wiki. Manufacturer documentation specifies direct GPIO control, active-low inputs and a default channel pin map; this is not the imported Sequent/I²C board. Physical revision, Pi 5 operation, wiring and safe startup remain unverified.
+- The user cancelled Waveshare RPi Relay Board (B) because of Pi cooling and available-space issues. No replacement relay board or interface has been selected. Do not carry the cancelled board's GPIO mapping, active-low polarity or header arrangement into the replacement design.
 - UPS will be provided at the site.
 - Wi-Fi will be provided. The site SSID is exactly `Gatekeeper` (case-sensitive).
 - The user selected a TP-Link Archer A6 Wi-Fi 5 router (described as up to 1.2 Gbps, with a 1 Gbps WAN port), routing the Starlink connection to the site's PoE switch and providing `Gatekeeper` Wi-Fi for two Android PDAs.
@@ -22,4 +22,4 @@ For GateKeeper Edge:
 
 **How to apply:** Keep site identity checks, access processing and the operational database local. Twilio and remote-access connectivity must not block access operations. Apply the local-authentication decision to Edge; preserve the existing cloud baseline rather than changing its Google authentication as part of these notes.
 
-The user's Pi 5/SSD selection supersedes the former Pi 4-class plan. Verify that the SSD adapter, cooling and enclosure can coexist with the eight-relay board on the 40-pin header, and that the eventual GPIO backend supports Pi 5. Follow Waveshare's active-low GPIO documentation rather than the imported four-relay Sequent driver; validate boot/crash behaviour with loads disconnected before authorizing real relay operation.
+The user's Pi 5/SSD selection supersedes the former Pi 4-class plan. The replacement relay arrangement must preserve cooling and enclosure space; do not assume another GPIO HAT or automatically revert to the imported Sequent driver. Select and validate the actual interface, driver and safe boot/crash behaviour before authorizing real relay operation.

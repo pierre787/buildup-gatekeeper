@@ -1,8 +1,10 @@
 # Waveshare RPi Relay Board (B)
 
+**Status: CANCELLED / NOT SELECTED for GateKeeper Edge.** The user rejected this board because of Pi cooling and available-space constraints. This document is retained for historical reference only. Do not use its GPIO mapping or active-low behaviour as the replacement's specification. No replacement board has been selected.
+
 ## Identification and sources
 
-The user identified this as the eight-channel DIN-rail relay board selected for GateKeeper Edge.
+The user previously identified this as the eight-channel DIN-rail relay board under consideration for GateKeeper Edge; that selection has been withdrawn.
 
 Manufacturer sources reviewed:
 

@@ -9,8 +9,8 @@
 | Previously specified card | **32 GB memory/storage card**; whether it is retained for setup/recovery in the Pi 5 installation remains to be confirmed |
 | Selected production storage | **SSD attached to the Pi 5**, described by the user as “SSD on board”; kit, interface/adapter, model and capacity not specified |
 | Planned backup storage | **One USB flash drive, exclusively for backups**; model and capacity not specified |
-| Relay assembly | **Waveshare RPi Relay Board (B)**, eight relays; vendor documents 35 mm DIN-rail mounting |
-| Pi connection | **40-pin GPIO header**, as specified by the user |
+| Relay assembly | **Replacement not yet selected.** Waveshare RPi Relay Board (B) was cancelled because of Pi cooling and available-space constraints; the previously requested eight-relay capacity remains a requirement to review with the replacement |
+| Relay interface | **Not yet selected.** The 40-pin connection and GPIO mapping belonged to the cancelled board and must not be assumed for its replacement |
 | UPS | Provided at the site |
 | Wi-Fi | Provided at the site; SSID: **`Gatekeeper`** (case-sensitive) |
 | Internet connection | Starlink; exact hardware and Ethernet handoff remain to be confirmed |
@@ -30,10 +30,10 @@ A standard Pi 5 does not have an integrated SSD socket. The selected kit must su
 Before purchasing or assembling the kit, verify:
 
 - SSD model, supported interface, adapter and boot support.
-- Whether the adapter uses the GPIO header for power or mounting and how the eight-relay board will connect at the same time.
-- Header access, mounting positions and clearance for the adapter, relay board, cooling and enclosure.
+- Whether the adapter uses the GPIO header for power or mounting and which connections the eventual relay module requires.
+- Header access, mounting positions and clearance for the adapter, cooling, enclosure and any future relay connection; do not assume a stacked relay board.
 - Pi 5 power-supply requirements and total power budget, including the backup device.
-- Actual relay driver/protocol support on Pi 5; a mechanical 40-pin fit alone does not establish software or electrical compatibility.
+- Actual replacement relay interface/driver support on Pi 5; physical fit alone does not establish software or electrical compatibility.
 
 No kit, GPIO layout, cooling arrangement or relay driver has been validated.
 
@@ -67,17 +67,17 @@ Installation and acceptance checks:
 
 The stated Wi-Fi speed is the user's equipment specification, not a measured application-throughput guarantee. No router configuration or network acceptance test has been performed by documenting this layout.
 
-## Relay-board reference photograph
+## Cancelled relay-board reference
 
-![User-supplied eight-relay board reference](hardware/relay-board-reference.png)
+**Waveshare RPi Relay Board (B) is no longer selected.** The user cancelled it because of Pi cooling and available-space issues. No replacement has been chosen; no GPIO or other relay interface is currently approved by this hardware selection.
 
-The photograph is retained for layout and identification reference. It is not a wiring diagram, an exact model identification, or evidence of electrical compatibility.
+![Historical user photograph of the cancelled eight-relay board](hardware/relay-board-reference.png)
 
-The user supplied the [Waveshare RPi Relay Board (B) wiki](https://www.waveshare.com/wiki/RPi_Relay_Board_(B)). The vendor documents **direct GPIO control**, **active-low inputs** and the channel mapping. See the [verified vendor details and pin table](waveshare-relay-board-b.md).
+The photograph and [Waveshare technical reference](waveshare-relay-board-b.md) are retained as historical documentation only. Their direct-GPIO, active-low and pin-mapping details apply to that cancelled model, not an unknown replacement.
 
-Before selecting a driver or connecting loads, compare the physical board/revision against that documentation and verify:
+Before selecting a replacement driver or connecting loads, obtain the actual replacement's documentation and verify:
 
-- The actual jumpers and GPIO connections match the documented default mapping.
+- The actual control interface, jumper arrangement and pin/terminal mapping.
 - Header orientation, pin allocation and any jumpers or address settings.
 - Board/coil power requirements, logic levels and isolation.
 - Which contact terminals are common, normally open and normally closed.
@@ -85,7 +85,7 @@ Before selecting a driver or connecting loads, compare the physical board/revisi
 - Relay states at boot, during service restart and on power loss.
 - Mechanical fit and access to the required connectors.
 
-Do not use the imported four-relay Sequent adapter for this board. The vendor's channel-to-pin mapping is documented, but GateKeeper's red/green/buzzer channel assignments have not been selected and no GPIO driver or relay-control software has been enabled. Physical wiring and any hazardous-voltage work require appropriately qualified verification.
+Do not automatically revert to the imported four-relay Sequent adapter or reuse Waveshare's GPIO assignments. GateKeeper's red/green/buzzer channel assignments remain undecided and no relay-control software has been enabled. Physical wiring and any hazardous-voltage work require appropriately qualified verification.
 
 ## Production storage and twice-daily backups
 
@@ -125,6 +125,6 @@ This update records the backup requirement; no backup script or timer has yet be
 
 ## Verification status
 
-Selections above were supplied by the user. Waveshare's published control method, polarity and pin mapping have been reviewed; they are manufacturer specifications, not a completed hardware test. The exact Pi 5 kit, RAM, SSD adapter/capacity, physical fit, storage suitability, actual wiring, safe GPIO behaviour and on-device performance remain **unverified**.
+Selections above were supplied by the user. The Waveshare reference is historical and does not specify the replacement. The replacement relay module/interface, exact Pi 5 kit, RAM, SSD adapter/capacity, physical fit, storage suitability, actual wiring, safe control behaviour and on-device performance remain **unverified**.
 
 This update documents equipment only; it does not start the Edge conversion or authorize physical relay activation.
