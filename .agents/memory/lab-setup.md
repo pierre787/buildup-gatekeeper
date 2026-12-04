@@ -1,0 +1,20 @@
+---
+name: Lab equipment and network
+description: User-reported assembled GateKeeper lab, distinct from the planned field installation.
+---
+
+The user reports an assembled, powered lab with networked equipment reachable:
+
+- Primary Pi 5: 4 GB RAM, reported 32 GB SSD.
+- One Relay HAT and two red/green streetlights.
+- Laptop with a USB RFID reader for card reads inside the shack.
+- Windows 11 mini PC connected to a TV.
+- One PoE switch and an internet-connected Wi-Fi router.
+- Optional development Pi 4: 4 GB RAM, 32 GB USB storage.
+- Lab SSID is `Tfactory`; one DHCP LAN uses `192.168.0.x`. No actual device addresses, mask or reservations were supplied.
+- Three Minew G1 gateways are responding but not yet configured for MQTT.
+- Three BLE 5.0 tokens and three RFID test cards. The cards were described as “125Hz”; prior target is 125 kHz, so verify the actual specification.
+
+**Why:** The user supplied this as the current physical lab setup. It is not confirmation of application installation, MQTT data flow, electrical acceptance or WAN-outage testing.
+
+**How to apply:** Use these facts when preparing lab commissioning. Do not replace the field `Gatekeeper` SSID with `Tfactory`, treat the optional Pi 4 as HA, or assume the Android PDA SDK works with the USB reader. PDA availability, backup media, UPS and remote-support configuration were not confirmed by this inventory.

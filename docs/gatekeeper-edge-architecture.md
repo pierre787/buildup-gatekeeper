@@ -2,6 +2,8 @@
 
 **Status: proposed design for review, not an installed or fully tested system.**
 
+**Lab update:** Equipment is now assembled and user-reported reachable on a `192.168.0.x` DHCP LAN, SSID `Tfactory`, including a Pi 5 with 4 GB RAM and a reported 32 GB SSD. The three G1s are not yet configured for MQTT. See the [current lab inventory](gatekeeper-lab.md); physical availability does not mean the proposed software/services below are deployed. The diagram remains the proposed field architecture, not an acceptance record of the lab.
+
 **Confirmed remote-support decision:** Use **Raspberry Pi Connect**, with access restricted to **support@thingsfactory.com**. This records the required restriction; no account has been linked or access configured.
 
 **Confirmed supervisor decision:** Keep off-site Gatekeeper View access. It uses a separate authenticated, read-only HTTPS API route; its provider/domain remain undecided. Supervisors receive no Pi Connect or remote operating-system access.

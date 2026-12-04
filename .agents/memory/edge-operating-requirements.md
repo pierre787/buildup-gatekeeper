@@ -5,7 +5,7 @@ description: User-confirmed Pi/relay hardware, infrastructure, authentication an
 
 For GateKeeper Edge:
 
-- The user changed the Edge target to a Raspberry Pi 5 with an “SSD on board”. The exact kit, SSD interface/adapter, RAM and SSD capacity have not been selected; do not carry the former Pi 4's 4 GB RAM specification forward as confirmed.
+- The Edge target is a Raspberry Pi 5 with an “SSD on board”. The lab unit is now explicitly reported as 4 GB RAM with a 32 GB SSD. Exact kit/interface and any separate field configuration remain unconfirmed; see the lab setup topic.
 - The Pi 5 SSD replaces the earlier USB-connected production SSD choice. Only one USB flash drive is needed, used exclusively for backups; its model and capacity were not specified.
 - The site time zone is Montréal, Canada: use `America/Toronto` (Eastern Time, EST/EDT). Automated backups must run at local midnight (00:00) and noon (12:00) every day, following daylight-saving changes rather than a fixed UTC offset.
 - The user cancelled Waveshare RPi Relay Board (B) because of Pi cooling and available-space issues, then selected a four-channel replacement by photograph (CH1–CH4). Its exact model, interface specifications, quantity and compatibility remain unconfirmed. Do not carry the cancelled board's GPIO mapping, active-low polarity or header arrangement into the replacement design, or assume the earlier eight-relay count.

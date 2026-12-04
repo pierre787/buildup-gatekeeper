@@ -1,0 +1,43 @@
+# GateKeeper — current lab setup
+
+## Reported status
+
+The user reports that the equipment is powered, connected and reachable on the lab LAN. This is a user-reported physical setup, not an independent connectivity check or completed software/hardware acceptance test.
+
+Keep this lab inventory separate from the planned field installation. The lab SSID is **`Tfactory`**; the previously specified site SSID **`Gatekeeper`** has not been cancelled.
+
+## Inventory
+
+| Equipment | Lab configuration / status |
+| --- | --- |
+| Primary controller | **Raspberry Pi 5, 4 GB RAM, 32 GB SSD** as reported; OS, storage interface, usable space and actual IP address not yet recorded |
+| Relay | **One Relay HAT**; selected four-channel board and provisional pin interpretation remain documented in the [hardware notes](gatekeeper-edge-hardware.md#selected-four-channel-relay-board) |
+| Signals | **Two red/green streetlights**; channel assignments, load specifications and electrical/safe-state tests not yet recorded |
+| Shack RFID station | **One laptop with a USB RFID reader**, intended for reading cards inside the shack; reader model and USB interface/protocol not yet recorded |
+| TV station | **One Windows 11 mini PC connected to a TV**, for the TV application presentation |
+| Wired network | **One PoE switch** |
+| Optional development controller | **Raspberry Pi 4, 4 GB RAM, 32 GB USB storage**, available for development if needed; not an automatic standby/replica |
+| Router / Wi-Fi | One internet-connected Wi-Fi router; SSID **`Tfactory`**. Lab router model not specified |
+| Addressing | One LAN using DHCP, addresses reported as **`192.168.0.x`**; actual subnet mask, gateway, leases and reservations not yet recorded |
+| BLE gateways | **Three Minew G1 gateways**, up and responding; **not configured for MQTT yet** |
+| RFID test media | **Three test cards**, reported as “125Hz”; the prior reader/SDK target is **125 kHz**, so confirm reader/card specifications rather than treating these units as equivalent |
+| BLE test media | **Three BLE 5.0 tokens** |
+
+## Integration implications
+
+- Physical equipment availability now permits lab commissioning, but it does not establish that the GateKeeper application stack is installed on either Pi.
+- The Pi 5 is the primary lab controller. Use the Pi 4 only as an optional isolated development system unless a different role is explicitly approved.
+- The USB reader is a separate integration from the Android PDA's supplier SDK. Determine whether it is a keyboard-emulation reader, serial device or vendor-specific USB device, and verify card-ID format/leading-zero handling before implementing its workflow.
+- Do not infer that the two Android PDAs have arrived from this inventory; their lab availability was not reported. The USB reader does not cancel the PDA plan.
+- The three G1s can serve the intended A1 OUTSIDE, B1 INSIDE and C1 TEST ONLY roles after explicit identity/role registration and configuration. Do not invent MAC addresses, MQTT credentials or topic/payload formats.
+- The two physical signals do not establish the number of independent output circuits needed. Confirm voltage/current, wiring and channel assignments before energizing outputs.
+- The backup USB, UPS coverage and Pi Connect configuration were not reported in this update; their earlier requirements remain, without assuming installation or cancellation.
+- A 32 GB production drive requires capacity/retention planning for the OS, PostgreSQL, logs and raw BLE observations. Do not assume unbounded recording or silently delete data to free space.
+
+## Recommended next commissioning step
+
+First identify the Pi 5 operating system and actual LAN address, confirm its storage and clock, and establish an agreed way to administer it. Then prepare the local MQTT broker and connect **one G1 and one BLE token** to inspect real payloads/timestamps before expanding the setup.
+
+Stable addressing through DHCP reservations is recommended before configuring all gateway broker endpoints. Retain authenticated local services and the existing offline-first/time-ordering rules; DHCP alone is not evidence that reservations or a local broker already exist.
+
+Subsequent acceptance must cover actual RFID reads, the TV dashboard, verified signal control, backups, and operation with WAN disconnected. No configuration, application deployment, device command or relay activation was performed by recording this inventory.

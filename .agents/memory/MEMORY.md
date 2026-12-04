@@ -2,3 +2,4 @@
 - [PDA hardware target](pda-hardware-target.md) — user confirmed both 125 and 134 kHz readers; GateKeeper uses the supplier's 125 kHz SDK.
 - [Git delivery](git-delivery.md) — use Git for this project’s updates rather than offering ZIP delivery.
 - [Edge operating requirements](edge-operating-requirements.md) — Pi 5/SSD; Waveshare relay board cancelled for cooling/space; midnight/noon USB backups, local auth/Twilio; access survives WAN loss.
+- [Lab setup](lab-setup.md) — Pi 5 4 GB/32 GB SSD; Tfactory DHCP LAN, USB RFID station, three G1s awaiting MQTT, three tokens/cards and optional Pi 4 dev unit.

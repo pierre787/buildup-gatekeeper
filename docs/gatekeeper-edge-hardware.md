@@ -1,13 +1,19 @@
 # GateKeeper Edge — selected hardware
 
+## Current lab installation
+
+The user now reports an assembled lab with a **Pi 5 / 4 GB RAM / 32 GB SSD**, a Relay HAT, two red/green signals, USB-reader laptop, Windows 11 TV PC, PoE switch, optional Pi 4 development unit, three G1s, three RFID test cards and three BLE tokens. Lab Wi-Fi is **`Tfactory`**, with DHCP addresses **`192.168.0.x`**. The gateways respond but are **not configured for MQTT yet**.
+
+See the [current lab inventory and verification boundaries](gatekeeper-lab.md). This does not silently replace the field network/SSID or establish that the software stack, relay wiring and offline behaviour are accepted.
+
 ## User-provided equipment
 
 | Component | Recorded specification |
 | --- | --- |
 | Raspberry Pi | **Raspberry Pi 5**, replacing the former Pi 4-class selection; exact kit to be confirmed |
-| Onboard memory | **Not yet selected for Pi 5**; the former 4 GB specification applied to the Pi 4 |
+| Onboard memory | **4 GB confirmed for the lab Pi 5**; a separate final field configuration has not been specified |
 | Previously specified card | **32 GB memory/storage card**; whether it is retained for setup/recovery in the Pi 5 installation remains to be confirmed |
-| Selected production storage | **SSD attached to the Pi 5**, described by the user as “SSD on board”; kit, interface/adapter, model and capacity not specified |
+| Selected production storage | **SSD attached to the Pi 5**; lab unit reported as **32 GB SSD**. Kit, interface/adapter, model and any separate field capacity remain unconfirmed |
 | Planned backup storage | **One USB flash drive, exclusively for backups**; model and capacity not specified |
 | Relay assembly | **User-selected four-channel board shown below**, labelled CH1–CH4. Exact manufacturer/model and quantity are unconfirmed; do not assume the earlier eight-relay arrangement |
 | Relay interface | User reports pins **22, 23, 24, 25**; photograph shows P22–P25 labels consistent with wiringPi numbering. See the provisional conversion below; supply, polarity, actual wiring and Pi 5 driver compatibility remain unverified |
@@ -21,7 +27,7 @@
 | Wall display | TV wall PC connected by Ethernet; browser access to the local app |
 | Site time zone | **Montréal, Canada — `America/Toronto`**, Eastern Time with EST/EDT changes |
 
-This is the selected Edge hardware baseline. The Pi 5/SSD choice supersedes the former Pi 4 and USB-production-SSD plan, not the preserved cloud version or the existing BLE timestamp rules. RAM and storage capacities from earlier recommendations are not confirmed purchases.
+This is the selected Edge hardware baseline. The Pi 5/SSD choice supersedes the former Pi 4 and USB-production-SSD plan, not the preserved cloud version or the existing BLE timestamp rules. The lab's RAM/storage capacities are now user-reported facts; other earlier recommendations are not proof of purchased or validated field hardware.
 
 ## Pi 5 SSD and relay-board compatibility
 
