@@ -5,7 +5,7 @@ description: User-reported assembled GateKeeper lab, distinct from the planned f
 
 The user reports an assembled, powered lab with networked equipment reachable:
 
-- Primary Pi 5: 4 GB RAM, reported 32 GB SSD.
+- Primary Pi 5: 4 GB RAM, reported 32 GB SSD, reported OS Debian Linux 13.8 (verify `/etc/os-release` and `uname -m` on device).
 - One Relay HAT and two red/green streetlights.
 - Laptop with a USB RFID reader for card reads inside the shack.
 - Windows 11 mini PC connected to a TV.

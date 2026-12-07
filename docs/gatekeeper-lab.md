@@ -10,7 +10,7 @@ Keep this lab inventory separate from the planned field installation. The lab SS
 
 | Equipment | Lab configuration / status |
 | --- | --- |
-| Primary controller | **Raspberry Pi 5, 4 GB RAM, 32 GB SSD** as reported; OS, storage interface, usable space and actual IP address not yet recorded |
+| Primary controller | **Raspberry Pi 5, 4 GB RAM, 32 GB SSD**, reported OS **Debian Linux 13.8**; exact distro variant (`/etc/os-release`), architecture, usable space and LAN IP to be verified |
 | Relay | **One Relay HAT**; selected four-channel board and provisional pin interpretation remain documented in the [hardware notes](gatekeeper-edge-hardware.md#selected-four-channel-relay-board) |
 | Signals | **Two red/green streetlights**; channel assignments, load specifications and electrical/safe-state tests not yet recorded |
 | Shack RFID station | **One laptop with a USB RFID reader**, intended for reading cards inside the shack; reader model and USB interface/protocol not yet recorded |
@@ -36,8 +36,11 @@ Keep this lab inventory separate from the planned field installation. The lab SS
 
 ## Recommended next commissioning step
 
-First identify the Pi 5 operating system and actual LAN address, confirm its storage and clock, and establish an agreed way to administer it. Then prepare the local MQTT broker and connect **one G1 and one BLE token** to inspect real payloads/timestamps before expanding the setup.
+Follow the [lab commissioning guide](gatekeeper-lab-commissioning.md):
 
-Stable addressing through DHCP reservations is recommended before configuring all gateway broker endpoints. Retain authenticated local services and the existing offline-first/time-ordering rules; DHCP alone is not evidence that reservations or a local broker already exist.
+1. Verify the Pi 5 OS variant, architecture, 32 GB SSD free space, LAN IP and `America/Toronto` clock on the Pi.
+2. Add a DHCP reservation on the lab router for the Pi 5's `192.168.0.x` IP.
+3. Install and secure local Mosquitto with username/password authentication.
+4. Point **one G1 gateway** and **one BLE 5.0 token** at the Pi's Mosquitto broker and capture the raw MQTT topic and JSON payload to verify timestamp fields and decoding before expanding to all three G1s.
 
 Subsequent acceptance must cover actual RFID reads, the TV dashboard, verified signal control, backups, and operation with WAN disconnected. No configuration, application deployment, device command or relay activation was performed by recording this inventory.
