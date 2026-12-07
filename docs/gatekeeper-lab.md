@@ -40,6 +40,7 @@ Keep this lab inventory separate from the planned field installation. The lab SS
 - **No pause required & U-turns:** The 5–10 s pause was for lab log readability only. In operation, A1→B1→A1 U-turns record both transitions immediately without a cooldown, keeping final occupancy accurate.
 - **Vehicle passage at 10 km/h (2.78 m/s):** The Pi 5 and Mosquitto handle millisecond timestamps without issue, but the current token advertising interval (~0.91 s observed in lab captures) and `-45 dBm` filter are too slow/narrow for a 10 km/h vehicle with metal-body attenuation (10–20 dB). For vehicle lanes, configure tokens to **200–300 ms** advertising (e.g. via Minew BeaconSET+), plan **5–8 m** A1/B1 spacing, and calibrate a wider vehicle-lane RSSI threshold (around `-55` to `-65 dBm`) on site.
 - **Real-time calculation model (Edge BLE worker):** Keep active token state (`token_mac -> { side, last_timestamp, last_gateway }`) and gateway roles in **RAM** for sub-millisecond timestamp comparison and relay triggering, while persisting transitions and latest state to **PostgreSQL on the SSD** so site occupancy survives reboots and power loss.
+- **Battery decoding (`decoder-pc-resi.js` vs lab captures):** All 167 lab frames were `iBeacon` without `rawData` (`"battery": 0` placeholder). See the [BLE battery decoding guide](gatekeeper-ble-battery-decoding.md) for the updated decoder (`artifacts/api-server/src/lib/gatekeeper/ble-decoder.ts`) and the G1/BeaconSET+ settings required to receive real battery frames on G3 (C1).
 
 ## Recommended next commissioning step
 
