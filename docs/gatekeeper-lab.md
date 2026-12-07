@@ -19,7 +19,7 @@ Keep this lab inventory separate from the planned field installation. The lab SS
 | Optional development controller | **Raspberry Pi 4, 4 GB RAM, 32 GB USB storage**, available for development if needed; not an automatic standby/replica |
 | Router / Wi-Fi | One internet-connected Wi-Fi router; SSID **`Tfactory`**. Lab router model not specified |
 | Addressing | One LAN using DHCP, addresses reported as **`192.168.0.x`**; actual subnet mask, gateway, leases and reservations not yet recorded |
-| BLE gateways | **Three Minew G1 gateways**; two connected to local Mosquitto on Pi 5 (`192.168.0.106:1883`): **A1 (OUTSIDE) = `ac233fc0e22b`**, **B1 (INSIDE) = `ac233fc0e233`**; third gateway (C1 TEST ONLY) pending |
+| BLE gateways | **Three Minew G1 gateways**; two connected to local Mosquitto on Pi 5 (`192.168.0.106:1883`): **A1 (OUTSIDE) = `ac233fc0e22b`**, **B1 (INSIDE) = `ac233fc0e233`** — two-way walk test validated with hardware RSSI filter `-45 dBm` (zero overlap/flip-flops, millisecond UTC timestamps); third gateway (C1 TEST ONLY) pending |
 | RFID test media | **Three test cards**, reported as “125Hz”; the prior reader/SDK target is **125 kHz**, so confirm reader/card specifications rather than treating these units as equivalent |
 | BLE test media | **Three BLE 5.0 tokens** (active walk-test token MAC: `AC233FAA64FC`) |
 
