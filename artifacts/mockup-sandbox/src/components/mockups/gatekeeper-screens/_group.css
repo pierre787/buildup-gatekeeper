@@ -1,0 +1,22 @@
+.gk-screen {
+  font-family: 'Inter', 'IBM Plex Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.gk-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.gk-display {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+.gk-hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #ff0012,
+    #ff0012 8px,
+    #17191c 8px,
+    #17191c 16px
+  );
+}
