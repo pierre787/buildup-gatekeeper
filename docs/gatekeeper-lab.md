@@ -21,7 +21,7 @@ Keep this lab inventory separate from the planned field installation. The lab SS
 | Addressing | One LAN using DHCP, addresses reported as **`192.168.0.x`**; actual subnet mask, gateway, leases and reservations not yet recorded |
 | BLE gateways | **Three Minew G1 gateways**; two connected to local Mosquitto on Pi 5 (`192.168.0.106:1883`): **A1 (OUTSIDE) = `ac233fc0e22b`**, **B1 (INSIDE) = `ac233fc0e233`** — two-way walk test validated with hardware RSSI filter `-45 dBm` (zero overlap/flip-flops, millisecond UTC timestamps); third gateway (C1 TEST ONLY) pending |
 | RFID test media | **Three test cards**, reported as “125Hz”; the prior reader/SDK target is **125 kHz**, so confirm reader/card specifications rather than treating these units as equivalent |
-| BLE test media | **Three BLE 5.0 tokens** (active walk-test token MAC: `AC233FAA64FC`) |
+| BLE test media | **Three BLE 5.0 tokens** (validated walk-test MACs: `AC233FAA64FC`, `AC233FAA64F6`; third token pending) |
 
 ## Integration implications
 
@@ -33,6 +33,13 @@ Keep this lab inventory separate from the planned field installation. The lab SS
 - The two physical signals do not establish the number of independent output circuits needed. Confirm voltage/current, wiring and channel assignments before energizing outputs.
 - The backup USB, UPS coverage and Pi Connect configuration were not reported in this update; their earlier requirements remain, without assuming installation or cancellation.
 - A 32 GB production drive requires capacity/retention planning for the OS, PostgreSQL, logs and raw BLE observations. Do not assume unbounded recording or silently delete data to free space.
+
+## Validated BLE lab findings
+
+- **Two-worker test (`AC233FAA64FC` + `AC233FAA64F6` at `-45 dBm`):** Both tokens are tracked independently by full MAC with no cross-talk when walking together. A 1 ms dual-reception bounce was observed once on `AC233FAA64F6` when the lab gateways were closer than 3 m; calibrate the hardware RSSI filter on the actual 3 m field spacing.
+- **No pause required & U-turns:** The 5–10 s pause was for lab log readability only. In operation, A1→B1→A1 U-turns record both transitions immediately without a cooldown, keeping final occupancy accurate.
+- **Vehicle passage at 10 km/h (2.78 m/s):** The Pi 5 and Mosquitto handle millisecond timestamps without issue, but the current token advertising interval (~0.91 s observed in lab captures) and `-45 dBm` filter are too slow/narrow for a 10 km/h vehicle with metal-body attenuation (10–20 dB). For vehicle lanes, configure tokens to **200–300 ms** advertising (e.g. via Minew BeaconSET+), plan **5–8 m** A1/B1 spacing, and calibrate a wider vehicle-lane RSSI threshold (around `-55` to `-65 dBm`) on site.
+- **Real-time calculation model (Edge BLE worker):** Keep active token state (`token_mac -> { side, last_timestamp, last_gateway }`) and gateway roles in **RAM** for sub-millisecond timestamp comparison and relay triggering, while persisting transitions and latest state to **PostgreSQL on the SSD** so site occupancy survives reboots and power loss.
 
 ## Recommended next commissioning step
 

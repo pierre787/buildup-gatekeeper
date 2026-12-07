@@ -13,7 +13,7 @@ The user reports an assembled, powered lab with networked equipment reachable:
 - Optional development Pi 4: 4 GB RAM, 32 GB USB storage.
 - Lab SSID is `Tfactory`; one DHCP LAN uses `192.168.0.x`. No actual device addresses, mask or reservations were supplied.
 - Three Minew G1 gateways; lab Mosquitto on Pi 5 (`192.168.0.106:1883`) has A1 (OUTSIDE) = `ac233fc0e22b` and B1 (INSIDE) = `ac233fc0e233` connected and walk-test validated at `-45 dBm` hardware RSSI filter (clean IN/OUT transitions, millisecond UTC timestamps, `iBeacon` JSON array payload on `/gw/<mac>/status`); third G1 (C1 TEST ONLY) pending.
-- Three BLE 5.0 tokens (test token MAC `AC233FAA64FC`) and three RFID test cards. The cards were described as “125Hz”; prior target is 125 kHz, so verify the actual specification.
+- Three BLE 5.0 tokens (tested MACs `AC233FAA64FC` and `AC233FAA64F6`; ~0.91 s advertising interval observed; 2-worker walk test confirmed independent MAC tracking; vehicle lanes at 10 km/h will need 200–300 ms advertising + 5–8 m spacing) and three RFID test cards. The cards were described as “125Hz”; prior target is 125 kHz, so verify the actual specification.
 
 **Why:** The user supplied this as the current physical lab setup. It is not confirmation of application installation, MQTT data flow, electrical acceptance or WAN-outage testing.
 
