@@ -96,15 +96,37 @@ export default function Home() {
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">{c.intro}</p>
         </section>
 
-        <a href={`${base}app`} data-testid="link-open-app" className="group mb-6 flex flex-col gap-4 rounded-lg bg-secondary p-7 text-secondary-foreground md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-2xl font-extrabold tracking-tight">{c.app[0]}</h2>
-            <p className="mt-2 max-w-xl text-sm text-secondary-foreground/70">{c.app[1]}</p>
-          </div>
-          <span className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">
-            {c.app[0]} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </span>
-        </a>
+        <div className="mb-6 grid gap-4 md:grid-cols-[1.35fr_1fr]">
+          <a href={`${base}app`} data-testid="link-open-app" className="group flex flex-col gap-4 rounded-lg bg-secondary p-7 text-secondary-foreground justify-between">
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-tight">{c.app[0]}</h2>
+              <p className="mt-2 text-sm text-secondary-foreground/70">{c.app[1]}</p>
+            </div>
+            <span className="inline-flex w-fit items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">
+              {c.app[0]} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </span>
+          </a>
+
+          <a href={`${base}live-tv`} data-testid="link-live-tv" className="group flex flex-col gap-4 rounded-lg border-2 border-emerald-500/40 bg-zinc-950 p-7 text-zinc-100 justify-between">
+            <div>
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-emerald-400">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                {locale === "fr" ? "Données réelles PostgreSQL" : "Real PostgreSQL Data"}
+              </div>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight">
+                {locale === "fr" ? "Tableau TV en direct" : "Live TV Board"}
+              </h2>
+              <p className="mt-2 text-sm text-zinc-400">
+                {locale === "fr"
+                  ? "Présence réelle BLE/RFID, passerelles Minew G1 en ligne et alarmes batterie. Zéro donnée fictive."
+                  : "Real BLE/RFID presence, live Minew G1 gateway status and low-battery alarms. Zero mock data."}
+              </p>
+            </div>
+            <span className="inline-flex w-fit items-center gap-2 rounded-md bg-emerald-500 px-5 py-3 text-sm font-bold text-zinc-950">
+              <Tv className="h-4 w-4" /> /live-tv <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </a>
+        </div>
 
         <section className="grid gap-4 md:grid-cols-2">
           {protos.map(({ id, icon: Icon, href, path, text }) => (

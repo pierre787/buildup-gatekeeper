@@ -7,6 +7,7 @@ import { sameOrigin } from "./lib/gatekeeper/session";
 import { createAuthRouter, type IdentityVerifier } from "./routes/gatekeeper-auth";
 import registryRouter from "./routes/gatekeeper-registry";
 import usersRouter from "./routes/gatekeeper-users";
+import edgeRouter from "./routes/gatekeeper-edge";
 import { gatekeeperErrors } from "./middlewares/gatekeeper-errors";
 
 export function createApp(verifyIdentity?: IdentityVerifier): Express {
@@ -45,6 +46,7 @@ app.use("/api", sameOrigin);
 app.use("/api", createAuthRouter(verifyIdentity));
 app.use("/api", registryRouter);
 app.use("/api", usersRouter);
+app.use("/api", edgeRouter);
 
 app.use("/api", router);
 app.use("/api", (_req, res) => { res.status(404).json({ error: "UNKNOWN_ENDPOINT", message: "This API endpoint is not implemented." }); });

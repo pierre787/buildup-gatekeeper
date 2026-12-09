@@ -5,6 +5,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db, users } from "@workspace/db";
 import { GetPublicConfigResponse, SignInGoogleBody, SignInGoogleResponse } from "@workspace/api-zod";
 import { clearSession, createSession, currentUser, requireUser, userPayload } from "../lib/gatekeeper/session";
+import { hashPassword, verifyPassword } from "../lib/gatekeeper/local-auth";
 import { HttpError } from "../lib/gatekeeper/domain";
 
 export type VerifiedGoogleIdentity = { sub: string; email: string; name: string };
@@ -15,6 +16,21 @@ export const authConfigured = () => !!(
   process.env.GOOGLE_CLIENT_ID?.endsWith(".apps.googleusercontent.com") &&
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.ADMIN_GOOGLE_EMAIL || "")
 );
+
+export const localAuthConfigured = () => !!(
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.LOCAL_ADMIN_EMAIL || "") &&
+  (process.env.LOCAL_ADMIN_PASSWORD || "").length >= 8
+);
+
+function parseLocalLoginBody(body: unknown): { email: string; password: string } {
+  const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  const email = typeof b.email === "string" ? b.email.trim().toLowerCase() : "";
+  const password = typeof b.password === "string" ? b.password : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 1 || password.length > 200) {
+    throw new HttpError(400, "INVALID_INPUT", "Please enter a valid email and password.");
+  }
+  return { email, password };
+}
 
 export async function verifyGoogleIdentity(credential: string): Promise<VerifiedGoogleIdentity> {
   try {
@@ -37,6 +53,38 @@ export function createAuthRouter(verifyIdentity: IdentityVerifier = verifyGoogle
       environment: process.env.NODE_ENV === "production" ? "PRODUCTION" : "DEVELOPMENT",
       hardwareStatus: "NOT_CONNECTED",
     }));
+  });
+  router.get("/auth/modes", (_req, res) => {
+    res.json({
+      googleConfigured: authConfigured(),
+      localConfigured: localAuthConfigured(),
+    });
+  });
+  router.post("/auth/local/login", rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false,
+    message: { error: "TOO_MANY_ATTEMPTS", message: "Too many sign-in attempts. Try again later." },
+  }), async (req, res): Promise<void> => {
+    const input = parseLocalLoginBody(req.body);
+    const email = input.email;
+    const envEmail = process.env.LOCAL_ADMIN_EMAIL?.trim().toLowerCase();
+    const envPass = process.env.LOCAL_ADMIN_PASSWORD || "";
+
+    // Bootstrap the configured local Edge super-admin on first valid login
+    if (localAuthConfigured() && email === envEmail && input.password === envPass) {
+      await db.insert(users).values({
+        email,
+        displayName: "Site Admin",
+        role: "SUPER_ADMIN",
+        passwordHash: hashPassword(envPass),
+      }).onConflictDoNothing({ target: users.email });
+    }
+
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    if (!user?.enabled || !verifyPassword(input.password, user.passwordHash)) {
+      throw new HttpError(401, "INVALID_CREDENTIALS", "Invalid email or password.");
+    }
+    await createSession(req, res, user.id);
+    res.json(SignInGoogleResponse.parse(await userPayload(user)));
   });
   router.post("/auth/google", rateLimit({
     windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false,

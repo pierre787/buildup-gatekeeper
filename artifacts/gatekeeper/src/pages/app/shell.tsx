@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, Building2, Users, ContactRound, ShieldCheck, Settings, LogOut, Cpu, FlaskConical } from 'lucide-react';
+import { LayoutDashboard, Activity, Building2, Users, ContactRound, ShieldCheck, Settings, LogOut, Cpu, FlaskConical } from 'lucide-react';
 import {
   useGetCurrentUser,
   useListSites,
@@ -14,6 +14,7 @@ import {
 import { Wordmark, ErrorBox, Btn } from '@/components/gk';
 import { errInfo, isSuper, ROLE_LABEL } from '@/lib/gk';
 import { OverviewPage } from './overview';
+import { LivePage } from './live';
 import { SitesPage } from './sites';
 import { WorkersPage } from './workers';
 import { CredentialsPage } from './credentials';
@@ -33,6 +34,7 @@ export interface Ctx {
 
 const NAV = [
   ['', 'Overview', LayoutDashboard],
+  ['live', 'Live & RFID', Activity],
   ['sites', 'Sites', Building2],
   ['workers', 'Workers', Users],
   ['credentials', 'Credentials', ContactRound],
@@ -144,6 +146,7 @@ function Shell({ user, section }: { user: SessionUser; section: string }) {
   const pageKey = `${membershipKey}|${siteId}`;
   let page;
   if (section === '') page = <OverviewPage ctx={ctx} />;
+  else if (section === 'live') page = <LivePage ctx={ctx} />;
   else if (section === 'sites') page = <SitesPage ctx={ctx} />;
   else if (section === 'workers') page = <WorkersPage ctx={ctx} />;
   else if (section === 'credentials') page = <CredentialsPage ctx={ctx} />;

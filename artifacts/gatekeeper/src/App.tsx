@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Home from '@/pages/home';
 import SignIn from '@/pages/sign-in';
+import LiveTvPage from '@/pages/live-tv';
 import AppRoot from '@/pages/app/shell';
 import {
   Route,
@@ -26,6 +27,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/sign-in" component={SignIn} />
+        <Route path="/live-tv" component={LiveTvPage} />
         <Route path="/app/:section?" component={AppRoot} />
         <Route component={NotFound} />
       </Switch>

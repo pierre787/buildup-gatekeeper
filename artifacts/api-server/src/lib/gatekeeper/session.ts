@@ -14,7 +14,11 @@ declare global {
 
 const COOKIE = "gk_session";
 const lifetime = 8 * 60 * 60 * 1000;
-const cookieOptions = { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/api" };
+function cookieOptionsFor(req: Request) {
+  const origin = req.get("origin") || "";
+  const isHttps = req.secure || req.get("x-forwarded-proto") === "https" || origin.startsWith("https://");
+  return { httpOnly: true, secure: isHttps, sameSite: "lax" as const, path: "/api" };
+}
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export function sessionHash(req: Request): string | null {
@@ -38,13 +42,13 @@ export async function createSession(req: Request, res: Response, userId: string)
     if (previous) await tx.delete(webSessions).where(eq(webSessions.tokenHash, previous));
     await tx.insert(webSessions).values({ tokenHash, userId, expiresAt: new Date(Date.now() + lifetime) });
   });
-  res.cookie(COOKIE, token, { ...cookieOptions, maxAge: lifetime });
+  res.cookie(COOKIE, token, { ...cookieOptionsFor(req), maxAge: lifetime });
 }
 
 export async function clearSession(req: Request, res: Response): Promise<void> {
   const tokenHash = sessionHash(req);
   if (tokenHash) await db.delete(webSessions).where(eq(webSessions.tokenHash, tokenHash));
-  res.clearCookie(COOKIE, cookieOptions);
+  res.clearCookie(COOKIE, cookieOptionsFor(req));
 }
 
 export async function requireUser(req: Request, _res: Response, next: NextFunction): Promise<void> {

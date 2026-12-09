@@ -19,6 +19,7 @@ export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
   email: text("email").notNull().unique(),
   googleSub: text("google_sub").unique(),
+  passwordHash: text("password_hash"),
   displayName: text("display_name").notNull().default(""),
   role: text("role").notNull(),
   enabled: boolean("enabled").notNull().default(true),
@@ -83,3 +84,53 @@ export const webSessions = pgTable("web_sessions", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 }, (t) => [index("web_sessions_expiry_idx").on(t.expiresAt)]);
+
+export const gateways = pgTable("gateways", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  siteId: uuid("site_id").notNull().references(() => sites.id, { onDelete: "cascade" }),
+  mac: text("mac").notNull(),
+  name: text("name").notNull(),
+  role: text("role").notNull(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  unique("gateways_site_mac_unique").on(t.siteId, t.mac),
+  check("gateways_role_check", sql`${t.role} IN ('OUTSIDE','INSIDE','TEST_ONLY')`),
+  index("gateways_site_idx").on(t.siteId),
+]);
+
+export const presenceEvents = pgTable("presence_events", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  siteId: uuid("site_id").notNull().references(() => sites.id, { onDelete: "cascade" }),
+  workerId: uuid("worker_id").references(() => workers.id, { onDelete: "set null" }),
+  credentialId: uuid("credential_id").references(() => credentials.id, { onDelete: "set null" }),
+  identifier: text("identifier").notNull(),
+  source: text("source").notNull(),
+  direction: text("direction").notNull(),
+  gatewayMac: text("gateway_mac"),
+  batteryPercent: integer("battery_percent"),
+  lowBatteryAlarm: boolean("low_battery_alarm").notNull().default(false),
+  occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  check("presence_events_source_check", sql`${t.source} IN ('BLE','RFID')`),
+  check("presence_events_direction_check", sql`${t.direction} IN ('IN','OUT')`),
+  index("presence_events_site_occurred_idx").on(t.siteId, t.occurredAt),
+]);
+
+export const workerPresence = pgTable("worker_presence", {
+  siteId: uuid("site_id").notNull().references(() => sites.id, { onDelete: "cascade" }),
+  workerId: uuid("worker_id").notNull().references(() => workers.id, { onDelete: "cascade" }),
+  status: text("status").notNull(),
+  lastSource: text("last_source").notNull(),
+  lastDirection: text("last_direction").notNull(),
+  lastIdentifier: text("last_identifier").notNull(),
+  lastBatteryPercent: integer("last_battery_percent"),
+  lowBatteryAlarm: boolean("low_battery_alarm").notNull().default(false),
+  lastEventAt: timestamp("last_event_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ columns: [t.siteId, t.workerId] }),
+  check("worker_presence_status_check", sql`${t.status} IN ('IN','OUT')`),
+  index("worker_presence_site_status_idx").on(t.siteId, t.status),
+]);

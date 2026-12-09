@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useSearch } from 'wouter';
-import { useQueryClient } from '@tanstack/react-query';
-import { ShieldAlert, Settings2, Cpu } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ShieldAlert, Settings2, Cpu, KeyRound } from 'lucide-react';
 import {
   useGetPublicConfig,
   useGetCurrentUser,
@@ -10,6 +10,8 @@ import {
 } from '@workspace/api-client-react';
 import { Wordmark, ErrorBox, Btn } from '@/components/gk';
 import { errInfo } from '@/lib/gk';
+
+const API_BASE = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/api`;
 
 type GoogleId = {
   initialize: (o: { client_id: string; callback: (r: { credential?: string }) => void; ux_mode?: string }) => void;
@@ -50,6 +52,15 @@ export default function SignIn() {
   const reason = new URLSearchParams(search).get('reason');
   const qc = useQueryClient();
   const config = useGetPublicConfig({ query: { queryKey: ['/api/public-config'], retry: 1 } });
+  const modesQ = useQuery<{ googleConfigured: boolean; localConfigured: boolean }>({
+    queryKey: ['/api/auth/modes'],
+    retry: 1,
+    queryFn: async () => {
+      const res = await fetch(`${API_BASE}/auth/modes`);
+      if (!res.ok) return { googleConfigured: false, localConfigured: false };
+      return res.json();
+    },
+  });
   const me = useGetCurrentUser({ query: { queryKey: getGetCurrentUserQueryKey(), retry: false } });
   const signIn = useSignInGoogle();
   const signInRef = useRef(signIn.mutate);
@@ -58,6 +69,36 @@ export default function SignIn() {
   const [scriptState, setScriptState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [attempt, setAttempt] = useState(0);
   const [authError, setAuthError] = useState('');
+  const [localEmail, setLocalEmail] = useState('');
+  const [localPassword, setLocalPassword] = useState('');
+  const [localPending, setLocalPending] = useState(false);
+
+  const submitLocal = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!localEmail.trim() || !localPassword) return;
+    setAuthError('');
+    setLocalPending(true);
+    try {
+      const res = await fetch(`${API_BASE}/auth/local/login`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: localEmail.trim(), password: localPassword }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setAuthError(body.message || 'Invalid email or password.');
+        return;
+      }
+      qc.clear();
+      qc.setQueryData(getGetCurrentUserQueryKey(), body);
+      navigate('/app/live');
+    } catch {
+      setAuthError('Could not reach GateKeeper server.');
+    } finally {
+      setLocalPending(false);
+    }
+  };
 
   useEffect(() => {
     if (me.data) navigate('/app');
@@ -163,22 +204,62 @@ export default function SignIn() {
             <div className="h-11 w-[300px] animate-pulse rounded bg-muted" />
           ) : config.isError ? (
             <ErrorBox message={`Could not load sign-in configuration. ${errInfo(config.error).message}`} onRetry={() => config.refetch()} />
-          ) : !config.data?.configured ? (
+          ) : !config.data?.configured && !modesQ.data?.localConfigured ? (
             <div className="rounded-lg border-2 border-dashed border-foreground/20 p-5" data-testid="status-setup-required">
               <div className="flex items-center gap-2 font-bold"><Settings2 className="h-4 w-4 text-primary" /> Setup required</div>
               <p className="mt-2 text-sm text-muted-foreground">
-                Google sign-in is not configured on this server yet. An operator must set the Google web client ID and the initial administrator email before anyone can sign in. Nothing is wrong with your account.
+                Sign-in is not configured on this server yet. Configure local Edge admin credentials (LOCAL_ADMIN_EMAIL / LOCAL_ADMIN_PASSWORD) or Google sign-in before signing in.
               </p>
             </div>
           ) : (
-            <>
-              <div ref={btnRef} className="min-h-[44px]" data-testid="button-google-signin" />
-              {scriptState === 'loading' && <div className="h-11 w-[300px] animate-pulse rounded bg-muted" />}
-              {scriptState === 'error' && (
-                <ErrorBox message="Could not load Google sign-in. Check your network or content blockers." onRetry={() => setAttempt((a) => a + 1)} />
+            <div className="space-y-6">
+              {modesQ.data?.localConfigured && (
+                <form onSubmit={submitLocal} className="space-y-3 rounded-lg border border-border bg-card p-5" data-testid="form-local-signin">
+                  <div className="flex items-center gap-2 text-sm font-bold">
+                    <KeyRound className="h-4 w-4 text-primary" /> Local Edge Sign-In (Offline-Ready)
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-muted-foreground" htmlFor="local-email">Email</label>
+                    <input
+                      id="local-email"
+                      type="email"
+                      required
+                      value={localEmail}
+                      onChange={(e) => setLocalEmail(e.target.value)}
+                      placeholder="admin@gatekeeper.local"
+                      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      data-testid="input-local-email"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-muted-foreground" htmlFor="local-password">Password</label>
+                    <input
+                      id="local-password"
+                      type="password"
+                      required
+                      value={localPassword}
+                      onChange={(e) => setLocalPassword(e.target.value)}
+                      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      data-testid="input-local-password"
+                    />
+                  </div>
+                  <Btn type="submit" disabled={localPending} className="w-full" data-testid="button-local-signin">
+                    {localPending ? 'Signing in...' : 'Sign in locally'}
+                  </Btn>
+                </form>
               )}
-              {signIn.isPending && <p className="text-sm text-muted-foreground" role="status">Verifying with GateKeeper...</p>}
-            </>
+
+              {config.data?.configured && (
+                <div className="space-y-3">
+                  <div ref={btnRef} className="min-h-[44px]" data-testid="button-google-signin" />
+                  {scriptState === 'loading' && <div className="h-11 w-[300px] animate-pulse rounded bg-muted" />}
+                  {scriptState === 'error' && (
+                    <ErrorBox message="Could not load Google sign-in. Check your network or content blockers." onRetry={() => setAttempt((a) => a + 1)} />
+                  )}
+                  {signIn.isPending && <p className="text-sm text-muted-foreground" role="status">Verifying with GateKeeper...</p>}
+                </div>
+              )}
+            </div>
           )}
 
           {authError && (
