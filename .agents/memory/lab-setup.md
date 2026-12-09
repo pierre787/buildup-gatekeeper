@@ -7,7 +7,7 @@ The user reports an assembled, powered lab with networked equipment reachable:
 
 - Primary Pi 5: 4 GB RAM, reported 32 GB SSD, verified OS **Debian GNU/Linux 13 (trixie)** (`pinctrl`, `gpioset`, `gpioinfo` installed), LAN IP `192.168.0.106`.
 - One 4-channel Relay HAT mounted on Pi 5 (verified **Active-LOW** via `pinctrl`: `op dl` = ON, `op dh`/`ip` = OFF; P25/CH1 = BCM GPIO 26, P24/CH2 = BCM GPIO 19, P23/CH3 = BCM GPIO 13, P22/CH4 = BCM GPIO 6) and two red/green streetlights: **Relay 1 (CH1, GPIO 26) = Entrée** (`G1 → G2`, green 5 s then red), **Relay 2 (CH2, GPIO 19) = Sortie** (`G2 → G1`, green 5 s then red), both defaulting to RED on `NC`. Multi-passenger rule: first token completing a passage latches the matching relay GREEN for a fixed 5 s cycle without re-triggering or mixing lights from other passengers, while all tokens are still counted individually in occupancy.
-- Laptop with a USB RFID reader for card reads inside the shack.
+- Laptop with a USB RFID reader for card reads inside the shack — verified **HID keyboard emulation** (types card ID directly into browser inputs, no custom driver needed).
 - Windows 11 mini PC connected to a TV.
 - One PoE switch and an internet-connected Wi-Fi router.
 - Optional development Pi 4: 4 GB RAM, 32 GB USB storage.
