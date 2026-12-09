@@ -10,8 +10,8 @@ Keep this lab inventory separate from the planned field installation. The lab SS
 
 | Equipment | Lab configuration / status |
 | --- | --- |
-| Primary controller | **Raspberry Pi 5, 4 GB RAM, 32 GB SSD**, reported OS **Debian Linux 13.8**; exact distro variant (`/etc/os-release`), architecture, usable space and LAN IP to be verified |
-| Relay | **One Relay HAT**; selected four-channel board and provisional pin interpretation remain documented in the [hardware notes](gatekeeper-edge-hardware.md#selected-four-channel-relay-board) |
+| Primary controller | **Raspberry Pi 5, 4 GB RAM, 32 GB SSD**, verified OS **Debian GNU/Linux 13 (trixie)** (`/usr/bin/pinctrl`, `/usr/bin/gpioset`, `/usr/bin/gpioinfo` present); LAN IP **`192.168.0.106`** |
+| Relay | **One 4-channel Relay HAT** mounted on Pi 5; **CH1 (P25 → BCM GPIO 26)** verified **Active-LOW** (`dl` = ON, `dh`/`ip` = OFF). Confirmed channel assignments: **CH1 (GPIO 26) = Entrée (`G1/A1 → G2/B1`, green 5 s then red)**, **CH2 (GPIO 19) = Sortie (`G2/B1 → G1/A1`, green 5 s then red)**; both default to **RED** on `NC` |
 | Signals | **Two red/green streetlights**; channel assignments, load specifications and electrical/safe-state tests not yet recorded |
 | Shack RFID station | **One laptop with a USB RFID reader**, intended for reading cards inside the shack; reader model and USB interface/protocol not yet recorded |
 | TV station | **One Windows 11 mini PC connected to a TV**, for the TV application presentation |

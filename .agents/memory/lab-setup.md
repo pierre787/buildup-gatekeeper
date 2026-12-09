@@ -5,8 +5,8 @@ description: User-reported assembled GateKeeper lab, distinct from the planned f
 
 The user reports an assembled, powered lab with networked equipment reachable:
 
-- Primary Pi 5: 4 GB RAM, reported 32 GB SSD, reported OS Debian Linux 13.8 (verify `/etc/os-release` and `uname -m` on device).
-- One Relay HAT and two red/green streetlights.
+- Primary Pi 5: 4 GB RAM, reported 32 GB SSD, verified OS **Debian GNU/Linux 13 (trixie)** (`pinctrl`, `gpioset`, `gpioinfo` installed), LAN IP `192.168.0.106`.
+- One 4-channel Relay HAT mounted on Pi 5 (verified **Active-LOW** via `pinctrl`: `op dl` = ON, `op dh`/`ip` = OFF; P25/CH1 = BCM GPIO 26, P24/CH2 = BCM GPIO 19, P23/CH3 = BCM GPIO 13, P22/CH4 = BCM GPIO 6) and two red/green streetlights: **Relay 1 (CH1, GPIO 26) = Entrée** (`G1 → G2`, green 5 s then red), **Relay 2 (CH2, GPIO 19) = Sortie** (`G2 → G1`, green 5 s then red), both defaulting to RED on `NC`.
 - Laptop with a USB RFID reader for card reads inside the shack.
 - Windows 11 mini PC connected to a TV.
 - One PoE switch and an internet-connected Wi-Fi router.
