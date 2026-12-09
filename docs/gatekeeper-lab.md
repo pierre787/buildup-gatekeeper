@@ -19,7 +19,7 @@ Keep this lab inventory separate from the planned field installation. The lab SS
 | Optional development controller | **Raspberry Pi 4, 4 GB RAM, 32 GB USB storage**, available for development if needed; not an automatic standby/replica |
 | Router / Wi-Fi | One internet-connected Wi-Fi router; SSID **`Tfactory`**. Lab router model not specified |
 | Addressing | One LAN using DHCP, addresses reported as **`192.168.0.x`**; actual subnet mask, gateway, leases and reservations not yet recorded |
-| BLE gateways | **Three Minew G1 gateways** connected to local Mosquitto on Pi 5 (`192.168.0.106:1883`): **A1 (OUTSIDE) = `ac233fc0e22b`**, **B1 (INSIDE) = `ac233fc0e233`** (two-way & two-token walk tests validated at `-45 dBm`), and **G3 / C1 (TEST ONLY)** reported tested and working by user (G3 MAC not yet recorded) |
+| BLE gateways | **Three Minew G1 gateways** connected to local Mosquitto on Pi 5 (`192.168.0.106:1883`): **A1 (OUTSIDE) = `ac233fc0e22b`**, **B1 (INSIDE) = `ac233fc0e233`** (two-way & two-token walk tests validated at `-45 dBm`), and **G3 / C1 (TEST ONLY) = `ac233fc0e245`** (live E8 `rawData` battery decoding validated: `AC233FAA64FC` decoded `100%` at `-23 dBm`) |
 | RFID test media | **Three test cards**, reported as “125Hz”; the prior reader/SDK target is **125 kHz**, so confirm reader/card specifications rather than treating these units as equivalent |
 | BLE test media | **Three BLE 5.0 tokens** (validated walk-test MACs: `AC233FAA64FC`, `AC233FAA64F6`; third token pending) |
 
@@ -40,7 +40,7 @@ Keep this lab inventory separate from the planned field installation. The lab SS
 - **No pause required & U-turns:** The 5–10 s pause was for lab log readability only. In operation, A1→B1→A1 U-turns record both transitions immediately without a cooldown, keeping final occupancy accurate.
 - **Vehicle passage at 10 km/h (2.78 m/s):** The Pi 5 and Mosquitto handle millisecond timestamps without issue, but the current token advertising interval (~0.91 s observed in lab captures) and `-45 dBm` filter are too slow/narrow for a 10 km/h vehicle with metal-body attenuation (10–20 dB). For vehicle lanes, configure tokens to **200–300 ms** advertising (e.g. via Minew BeaconSET+), plan **5–8 m** A1/B1 spacing, and calibrate a wider vehicle-lane RSSI threshold (around `-55` to `-65 dBm`) on site.
 - **Real-time calculation model (Edge BLE worker):** Keep active token state (`token_mac -> { side, last_timestamp, last_gateway }`) and gateway roles in **RAM** for sub-millisecond timestamp comparison and relay triggering, while persisting transitions and latest state to **PostgreSQL on the SSD** so site occupancy survives reboots and power loss.
-- **Battery decoding (`decoder-pc-resi.js` vs lab captures):** All 167 lab frames were `iBeacon` without `rawData` (`"battery": 0` placeholder). See the [BLE battery decoding guide](gatekeeper-ble-battery-decoding.md) for the updated decoder (`artifacts/api-server/src/lib/gatekeeper/ble-decoder.ts`) and the G1/BeaconSET+ settings required to receive real battery frames on G3 (C1).
+- **Battery decoding (`decoder-pc-resi.js` vs lab captures):** Verified live on **G3 / C1 (`ac233fc0e245`)** with `Upload unknown = YES`: token `AC233FAA64FC` emitted `rawData: 0201060303E1FF1216E1FFA10364FFA20080FF48FC64AA3F23AC` (Minew `0xFFE1` E8 frame ending in `23AC`, battery byte `0x64` = **100%**). See the [BLE battery decoding guide](gatekeeper-ble-battery-decoding.md) and `artifacts/api-server/src/lib/gatekeeper/ble-decoder.ts`.
 
 ## Recommended next commissioning step
 

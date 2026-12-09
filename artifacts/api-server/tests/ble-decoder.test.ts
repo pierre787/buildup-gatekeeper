@@ -166,3 +166,50 @@ test("extractGatewayMacFromTopic and classifyBattery edge cases", () => {
   assert.equal(classifyBattery(20, 20), "OK");
   assert.equal(classifyBattery(0, 20), "LOW_BATTERY");
 });
+
+test("real lab G3 (ac233fc0e245) capture decodes E8 battery 100% and ignores Eddystone-UID/URL battery", () => {
+  const realG3Batch = [
+    {
+      timestamp: "2026-12-09T18:10:00.480Z",
+      type: "Unknown",
+      mac: "AC233FAA64FC",
+      bleName: "",
+      rssi: -24,
+      rawData: "0201060303AAFE1516AAFE00E800112233445566778899ABCDE4D7021E",
+    },
+    {
+      timestamp: "2026-12-09T18:10:00.488Z",
+      type: "Unknown",
+      mac: "AC233FAA64FC",
+      bleName: "",
+      rssi: -23,
+      rawData: "0201060303E1FF1216E1FFA10364FFA20080FF48FC64AA3F23AC",
+    },
+    {
+      timestamp: "2026-12-09T18:10:00.793Z",
+      type: "Unknown",
+      mac: "AC233FAA64FC",
+      bleName: "",
+      rssi: -14,
+      rawData: "0201060303AAFE0C16AAFE10E8016D696E657700",
+    },
+  ];
+
+  const out = normalizeMinewG1Payload(realG3Batch, {
+    topic: "/gw/ac233fc0e245/status",
+  });
+
+  assert.equal(out.length, 3);
+  assert.equal(out[0].gatewayCode, "AC233FC0E245");
+  assert.equal(out[0].battery, null);
+  assert.equal(out[0].batteryStatus, "BATTERY_UNKNOWN");
+
+  assert.equal(out[1].tagMac, "AC233FAA64FC");
+  assert.equal(out[1].tokenType, "E8");
+  assert.equal(out[1].battery, 100);
+  assert.equal(out[1].batteryStatus, "OK");
+  assert.equal(out[1].batterySource, "pc_resi_e8");
+
+  assert.equal(out[2].battery, null);
+  assert.equal(out[2].batteryStatus, "BATTERY_UNKNOWN");
+});
