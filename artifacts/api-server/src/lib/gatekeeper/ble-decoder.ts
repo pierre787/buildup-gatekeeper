@@ -24,6 +24,7 @@ export interface NormalizedBleObservation {
   frameType: string;
   battery: number | null;
   batteryStatus: BleBatteryStatus;
+  lowBatteryAlarm: boolean;
   batterySource: BleBatterySource;
   rawData?: string;
   raw: Record<string, unknown>;
@@ -35,7 +36,7 @@ export interface NormalizeBleOptions {
   lowBatteryThreshold?: number;
 }
 
-const DEFAULT_LOW_BATTERY_THRESHOLD = 20;
+export const LOW_BATTERY_ALARM_THRESHOLD = 20;
 
 export function normalizeMac(value: unknown): string {
   return String(value ?? "")
@@ -145,12 +146,12 @@ export function decodeBleRawData(rawData: unknown): DecodedRawBattery | null {
 
 export function classifyBattery(
   battery: number | null,
-  lowBatteryThreshold = DEFAULT_LOW_BATTERY_THRESHOLD,
+  lowBatteryThreshold = LOW_BATTERY_ALARM_THRESHOLD,
 ): BleBatteryStatus {
   if (battery === null || !isValidBatteryPercent(battery)) {
     return "BATTERY_UNKNOWN";
   }
-  return battery < lowBatteryThreshold ? "LOW_BATTERY" : "OK";
+  return battery <= lowBatteryThreshold ? "LOW_BATTERY" : "OK";
 }
 
 function parseTimestamp(value: unknown): string | null {
@@ -191,7 +192,7 @@ export function normalizeMinewG1Payload(
   options: NormalizeBleOptions = {},
 ): NormalizedBleObservation[] {
   const lowBatteryThreshold =
-    options.lowBatteryThreshold ?? DEFAULT_LOW_BATTERY_THRESHOLD;
+    options.lowBatteryThreshold ?? LOW_BATTERY_ALARM_THRESHOLD;
   const topicGw = extractGatewayMacFromTopic(options.topic);
   const gatewayCode =
     (options.gatewayCode ? options.gatewayCode.trim() : "") ||
@@ -281,6 +282,8 @@ export function normalizeMinewG1Payload(
       }
     }
 
+    const batteryStatus = classifyBattery(battery, lowBatteryThreshold);
+
     out.push({
       tagMac,
       gatewayCode,
@@ -289,7 +292,8 @@ export function normalizeMinewG1Payload(
       tokenType,
       frameType,
       battery,
-      batteryStatus: classifyBattery(battery, lowBatteryThreshold),
+      batteryStatus,
+      lowBatteryAlarm: batteryStatus === "LOW_BATTERY",
       batterySource,
       ...(rawData ? { rawData } : {}),
       raw: item,

@@ -140,31 +140,35 @@ test("Minew G1 batch with Gateway header, rawData E8, Minew Info JSON, and low b
   assert.equal(out[0].tokenType, "E8");
   assert.equal(out[0].battery, 82);
   assert.equal(out[0].batteryStatus, "OK");
+  assert.equal(out[0].lowBatteryAlarm, false);
   assert.equal(out[0].batterySource, "pc_resi_e8");
 
   assert.equal(out[1].tagMac, "AC233FAA64F6");
   assert.equal(out[1].tokenType, "MINEW_INFO");
   assert.equal(out[1].battery, 15);
   assert.equal(out[1].batteryStatus, "LOW_BATTERY");
+  assert.equal(out[1].lowBatteryAlarm, true);
   assert.equal(out[1].batterySource, "gateway_json");
 
   assert.equal(out[2].tagMac, "AC233FAA64F9");
   assert.equal(out[2].tokenType, "MINEW_INFO");
   assert.equal(out[2].battery, 74);
   assert.equal(out[2].batteryStatus, "OK");
+  assert.equal(out[2].lowBatteryAlarm, false);
   assert.equal(out[2].batterySource, "minew_ffe1_info");
 });
 
-test("extractGatewayMacFromTopic and classifyBattery edge cases", () => {
+test("extractGatewayMacFromTopic and classifyBattery 20% alarm threshold", () => {
   assert.equal(
     extractGatewayMacFromTopic("/gw/ac233fc0e22b/status"),
     "AC233FC0E22B",
   );
   assert.equal(extractGatewayMacFromTopic("/other/topic"), null);
   assert.equal(classifyBattery(null), "BATTERY_UNKNOWN");
-  assert.equal(classifyBattery(19, 20), "LOW_BATTERY");
-  assert.equal(classifyBattery(20, 20), "OK");
-  assert.equal(classifyBattery(0, 20), "LOW_BATTERY");
+  assert.equal(classifyBattery(0), "LOW_BATTERY");
+  assert.equal(classifyBattery(19), "LOW_BATTERY");
+  assert.equal(classifyBattery(20), "LOW_BATTERY");
+  assert.equal(classifyBattery(21), "OK");
 });
 
 test("real lab G3 (ac233fc0e245) capture decodes E8 battery 100% and ignores Eddystone-UID/URL battery", () => {
