@@ -5,6 +5,7 @@ import {
   AssignCredentialBody, AssignCredentialResponse, CreateSiteBody, CreateSiteResponse,
   EnrollWorkerBody, EnrollWorkerResponse, GetRegistrySummaryQueryParams, GetRegistrySummaryResponse,
   ListCredentialsQueryParams, ListCredentialsResponse, ListSitesResponse, ListWorkersQueryParams, ListWorkersResponse,
+  UpdateSiteSettingsBody, UpdateSiteSettingsParams, UpdateSiteSettingsResponse,
 } from "@workspace/api-zod";
 import { HttpError, normalizeIdentifier, trimmedRecord, validatePhone, validateTimezone } from "../lib/gatekeeper/domain";
 import { currentUser, requireUser, roles } from "../lib/gatekeeper/session";
@@ -30,6 +31,25 @@ router.post("/v1/sites", roles("SUPER_ADMIN"), async (req, res): Promise<void> =
     return created;
   });
   res.status(201).json(CreateSiteResponse.parse(site));
+});
+
+router.patch("/v1/sites/:siteId/settings", roles("SUPER_ADMIN", "SITE_ADMIN"), async (req, res): Promise<void> => {
+  const { siteId } = UpdateSiteSettingsParams.parse(req.params);
+  await allowSite(currentUser(req), siteId);
+  const input = UpdateSiteSettingsBody.parse(req.body);
+  const updated = await db.transaction(async (tx) => {
+    const [row] = await tx.update(sites)
+      .set({
+        greenLightResetSeconds: input.greenLightResetSeconds,
+        lowBatteryAlarmPercent: input.lowBatteryAlarmPercent,
+      })
+      .where(eq(sites.id, siteId))
+      .returning();
+    if (!row) throw new HttpError(404, "SITE_NOT_FOUND", "Site not found.");
+    await recordAudit(tx, currentUser(req).id, "UPDATE", "site", row.id, { siteId: row.id });
+    return row;
+  });
+  res.json(UpdateSiteSettingsResponse.parse(updated));
 });
 
 router.get("/v1/workers", async (req, res): Promise<void> => {

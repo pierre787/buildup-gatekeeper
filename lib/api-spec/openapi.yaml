@@ -90,6 +90,22 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Site" }
         "409": { description: Duplicate site code }
+  /v1/sites/{siteId}/settings:
+    patch:
+      operationId: updateSiteSettings
+      parameters:
+        - { name: siteId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SiteSettingsInput" }
+      responses:
+        "200":
+          description: Updated site settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
   /v1/workers:
     get:
       operationId: listWorkers
@@ -233,13 +249,21 @@ components:
         code: { type: string, minLength: 2, maxLength: 60, pattern: "^[A-Za-z0-9_-]+$" }
         name: { type: string, minLength: 2, maxLength: 150 }
         timezone: { type: string, minLength: 1, maxLength: 100 }
+    SiteSettingsInput:
+      type: object
+      required: [greenLightResetSeconds, lowBatteryAlarmPercent]
+      properties:
+        greenLightResetSeconds: { type: integer, minimum: 1, maximum: 30 }
+        lowBatteryAlarmPercent: { type: integer, minimum: 5, maximum: 50 }
     Site:
       allOf:
         - { $ref: "#/components/schemas/SiteInput" }
         - type: object
-          required: [id, isTest, createdAt]
+          required: [id, greenLightResetSeconds, lowBatteryAlarmPercent, isTest, createdAt]
           properties:
             id: { type: string, format: uuid }
+            greenLightResetSeconds: { type: integer, minimum: 1, maximum: 30 }
+            lowBatteryAlarmPercent: { type: integer, minimum: 5, maximum: 50 }
             isTest: { type: boolean }
             createdAt: { type: string, format: date-time }
     WorkerFields:

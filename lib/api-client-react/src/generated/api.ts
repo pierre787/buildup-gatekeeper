@@ -42,6 +42,7 @@ import type {
   SessionUser,
   Site,
   SiteInput,
+  SiteSettingsInput,
   Worker
 } from './api.schemas';
 
@@ -689,6 +690,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCreateSiteMutationOptions(options), queryClient);
+    }
+
+export const getUpdateSiteSettingsUrl = (siteId: string,) => {
+
+
+
+
+  return `/api/v1/sites/${siteId}/settings`
+}
+
+export const updateSiteSettings = async (siteId: string,
+    siteSettingsInput: SiteSettingsInput, options?: Parameters<typeof customFetch>[1]): Promise<Site> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Site>(getUpdateSiteSettingsUrl(siteId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(siteSettingsInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateSiteSettingsMutationKey = () => ['updateSiteSettings'] as const;
+
+export const getUpdateSiteSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSiteSettings>>, TError,UpdateSiteSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateSiteSettings>>, TError,UpdateSiteSettingsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateSiteSettingsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSiteSettings>>, UpdateSiteSettingsMutationVariables> = (props) => {
+          const {siteId,data} = props ?? {};
+
+          return  updateSiteSettings(siteId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSiteSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateSiteSettings>>>
+    export type UpdateSiteSettingsMutationBody = BodyType<SiteSettingsInput>
+    export type UpdateSiteSettingsMutationError = ErrorType<unknown>
+    export type UpdateSiteSettingsMutationVariables = {siteId: string;data: BodyType<SiteSettingsInput>}
+
+    export const useUpdateSiteSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSiteSettings>>, TError,UpdateSiteSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateSiteSettings>>,
+        TError,
+        UpdateSiteSettingsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateSiteSettingsMutationOptions(options), queryClient);
     }
 
 export const getListWorkersUrl = (params: ListWorkersParams,) => {

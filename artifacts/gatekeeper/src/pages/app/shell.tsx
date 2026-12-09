@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, Building2, Users, ContactRound, ShieldCheck, LogOut, Cpu, FlaskConical } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, ContactRound, ShieldCheck, Settings, LogOut, Cpu, FlaskConical } from 'lucide-react';
 import {
   useGetCurrentUser,
   useListSites,
@@ -17,6 +17,7 @@ import { OverviewPage } from './overview';
 import { SitesPage } from './sites';
 import { WorkersPage } from './workers';
 import { CredentialsPage } from './credentials';
+import { SettingsPage } from './settings';
 import { AccountsPage } from './accounts';
 import NotFound from '@/pages/not-found';
 
@@ -35,6 +36,7 @@ const NAV = [
   ['sites', 'Sites', Building2],
   ['workers', 'Workers', Users],
   ['credentials', 'Credentials', ContactRound],
+  ['settings', 'Settings', Settings],
   ['accounts', 'Accounts', ShieldCheck],
 ] as const;
 
@@ -145,6 +147,7 @@ function Shell({ user, section }: { user: SessionUser; section: string }) {
   else if (section === 'sites') page = <SitesPage ctx={ctx} />;
   else if (section === 'workers') page = <WorkersPage ctx={ctx} />;
   else if (section === 'credentials') page = <CredentialsPage ctx={ctx} />;
+  else if (section === 'settings') page = <SettingsPage ctx={ctx} />;
   else if (section === 'accounts') page = isSuper(user) ? <AccountsPage ctx={ctx} /> : <ErrorBox message="Accounts are managed by super administrators only." />;
   else return <NotFound />;
 

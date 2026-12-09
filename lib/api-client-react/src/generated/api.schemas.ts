@@ -73,8 +73,31 @@ export interface SiteInput {
   timezone: string;
 }
 
+export interface SiteSettingsInput {
+  /**
+     * @minimum 1
+     * @maximum 30
+     */
+  greenLightResetSeconds: number;
+  /**
+     * @minimum 5
+     * @maximum 50
+     */
+  lowBatteryAlarmPercent: number;
+}
+
 export type Site = SiteInput & {
   id: string;
+  /**
+     * @minimum 1
+     * @maximum 30
+     */
+  greenLightResetSeconds: number;
+  /**
+     * @minimum 5
+     * @maximum 50
+     */
+  lowBatteryAlarmPercent: number;
   isTest: boolean;
   createdAt: string;
 };

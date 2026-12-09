@@ -1,7 +1,7 @@
 // Audit records describe operations, not people or authentication payloads.
 // Keep this allowlist intentionally narrow: newly added metadata must be reviewed.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const ACTIONS = ["CREATE", "ENROLL", "ASSIGN", "APPROVE", "SET_SITES"] as const;
+const ACTIONS = ["CREATE", "UPDATE", "ENROLL", "ASSIGN", "APPROVE", "SET_SITES"] as const;
 const ENTITIES = ["site", "worker", "credential", "user", "device"] as const;
 const ROLES = ["SUPER_ADMIN", "SITE_ADMIN", "SUPERVISOR", "GATE_OPERATOR", "VIEWER"] as const;
 const REFERENCE_KEYS = ["siteId", "workerId", "credentialId", "deviceId"] as const;

@@ -1,14 +1,19 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid, foreignKey } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid, foreignKey } from "drizzle-orm/pg-core";
 
 export const sites = pgTable("sites", {
   id: uuid("id").defaultRandom().primaryKey(),
   code: text("code").notNull().unique(),
   name: text("name").notNull(),
   timezone: text("timezone").notNull().default("America/Toronto"),
+  greenLightResetSeconds: integer("green_light_reset_seconds").notNull().default(2),
+  lowBatteryAlarmPercent: integer("low_battery_alarm_percent").notNull().default(20),
   isTest: boolean("is_test").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  check("sites_green_light_reset_check", sql`${t.greenLightResetSeconds} BETWEEN 1 AND 30`),
+  check("sites_low_battery_alarm_check", sql`${t.lowBatteryAlarmPercent} BETWEEN 5 AND 50`),
+]);
 
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),

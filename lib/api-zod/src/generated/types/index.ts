@@ -31,5 +31,6 @@ export * from './role';
 export * from './sessionUser';
 export * from './site';
 export * from './siteInput';
+export * from './siteSettingsInput';
 export * from './worker';
 export * from './workerFields';

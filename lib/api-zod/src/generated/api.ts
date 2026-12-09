@@ -65,6 +65,11 @@ export const listSitesResponseOneNameMax = 150;
 
 export const listSitesResponseOneTimezoneMax = 100;
 
+export const listSitesResponseTwoGreenLightResetSecondsMax = 30;
+
+export const listSitesResponseTwoLowBatteryAlarmPercentMin = 5;
+export const listSitesResponseTwoLowBatteryAlarmPercentMax = 50;
+
 
 
 export const ListSitesResponseItem = zod.object({
@@ -73,6 +78,8 @@ export const ListSitesResponseItem = zod.object({
   "timezone": zod.string().min(1).max(listSitesResponseOneTimezoneMax)
 }).and(zod.object({
   "id": zod.uuid(),
+  "greenLightResetSeconds": zod.int().min(1).max(listSitesResponseTwoGreenLightResetSecondsMax),
+  "lowBatteryAlarmPercent": zod.int().min(listSitesResponseTwoLowBatteryAlarmPercentMin).max(listSitesResponseTwoLowBatteryAlarmPercentMax),
   "isTest": zod.boolean(),
   "createdAt": zod.coerce.date()
 }))
@@ -107,6 +114,11 @@ export const createSiteResponseOneNameMax = 150;
 
 export const createSiteResponseOneTimezoneMax = 100;
 
+export const createSiteResponseTwoGreenLightResetSecondsMax = 30;
+
+export const createSiteResponseTwoLowBatteryAlarmPercentMin = 5;
+export const createSiteResponseTwoLowBatteryAlarmPercentMax = 50;
+
 
 
 export const CreateSiteResponse = zod.object({
@@ -115,6 +127,54 @@ export const CreateSiteResponse = zod.object({
   "timezone": zod.string().min(1).max(createSiteResponseOneTimezoneMax)
 }).and(zod.object({
   "id": zod.uuid(),
+  "greenLightResetSeconds": zod.int().min(1).max(createSiteResponseTwoGreenLightResetSecondsMax),
+  "lowBatteryAlarmPercent": zod.int().min(createSiteResponseTwoLowBatteryAlarmPercentMin).max(createSiteResponseTwoLowBatteryAlarmPercentMax),
+  "isTest": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+
+
+export const UpdateSiteSettingsParams = zod.object({
+  "siteId": zod.uuid()
+})
+
+export const updateSiteSettingsBodyGreenLightResetSecondsMax = 30;
+
+export const updateSiteSettingsBodyLowBatteryAlarmPercentMin = 5;
+export const updateSiteSettingsBodyLowBatteryAlarmPercentMax = 50;
+
+
+
+export const UpdateSiteSettingsBody = zod.object({
+  "greenLightResetSeconds": zod.int().min(1).max(updateSiteSettingsBodyGreenLightResetSecondsMax),
+  "lowBatteryAlarmPercent": zod.int().min(updateSiteSettingsBodyLowBatteryAlarmPercentMin).max(updateSiteSettingsBodyLowBatteryAlarmPercentMax)
+})
+
+export const updateSiteSettingsResponseOneCodeMin = 2;
+export const updateSiteSettingsResponseOneCodeMax = 60;
+
+
+export const updateSiteSettingsResponseOneCodeRegExp = new RegExp('^[A-Za-z0-9_-]+$');
+export const updateSiteSettingsResponseOneNameMin = 2;
+export const updateSiteSettingsResponseOneNameMax = 150;
+
+export const updateSiteSettingsResponseOneTimezoneMax = 100;
+
+export const updateSiteSettingsResponseTwoGreenLightResetSecondsMax = 30;
+
+export const updateSiteSettingsResponseTwoLowBatteryAlarmPercentMin = 5;
+export const updateSiteSettingsResponseTwoLowBatteryAlarmPercentMax = 50;
+
+
+
+export const UpdateSiteSettingsResponse = zod.object({
+  "code": zod.string().min(updateSiteSettingsResponseOneCodeMin).max(updateSiteSettingsResponseOneCodeMax).regex(updateSiteSettingsResponseOneCodeRegExp),
+  "name": zod.string().min(updateSiteSettingsResponseOneNameMin).max(updateSiteSettingsResponseOneNameMax),
+  "timezone": zod.string().min(1).max(updateSiteSettingsResponseOneTimezoneMax)
+}).and(zod.object({
+  "id": zod.uuid(),
+  "greenLightResetSeconds": zod.int().min(1).max(updateSiteSettingsResponseTwoGreenLightResetSecondsMax),
+  "lowBatteryAlarmPercent": zod.int().min(updateSiteSettingsResponseTwoLowBatteryAlarmPercentMin).max(updateSiteSettingsResponseTwoLowBatteryAlarmPercentMax),
   "isTest": zod.boolean(),
   "createdAt": zod.coerce.date()
 }))

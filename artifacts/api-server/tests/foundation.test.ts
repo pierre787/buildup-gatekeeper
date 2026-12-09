@@ -185,6 +185,39 @@ test("hardware-independent foundation: database-backed API integration", async (
       assert.equal(response.status, 200);
       assert.ok(response.body.some((w: { id: string }) => w.id === workerId));
     });
+    await t.test("site settings default to 2s green reset and 20% low battery, and persist validated updates", async () => {
+      const list = await call("get", "/api/v1/sites", adminCookie);
+      assert.equal(list.status, 200);
+      const site = list.body.find((s: { id: string }) => s.id === siteA);
+      assert.equal(site.greenLightResetSeconds, 2);
+      assert.equal(site.lowBatteryAlarmPercent, 20);
+
+      assert.equal(
+        (await call("patch", `/api/v1/sites/${siteA}/settings`, operatorCookie, { greenLightResetSeconds: 4, lowBatteryAlarmPercent: 25 })).status,
+        403,
+      );
+      assert.equal(
+        (await call("patch", `/api/v1/sites/${siteA}/settings`, adminCookie, { greenLightResetSeconds: 0, lowBatteryAlarmPercent: 20 })).status,
+        400,
+      );
+      assert.equal(
+        (await call("patch", `/api/v1/sites/${siteA}/settings`, adminCookie, { greenLightResetSeconds: 31, lowBatteryAlarmPercent: 20 })).status,
+        400,
+      );
+
+      const updated = await call("patch", `/api/v1/sites/${siteA}/settings`, siteAdminCookie, {
+        greenLightResetSeconds: 4,
+        lowBatteryAlarmPercent: 25,
+      });
+      assert.equal(updated.status, 200);
+      assert.equal(updated.body.greenLightResetSeconds, 4);
+      assert.equal(updated.body.lowBatteryAlarmPercent, 25);
+
+      const reloaded = await call("get", "/api/v1/sites", adminCookie);
+      const savedSite = reloaded.body.find((s: { id: string }) => s.id === siteA);
+      assert.equal(savedSite.greenLightResetSeconds, 4);
+      assert.equal(savedSite.lowBatteryAlarmPercent, 25);
+    });
     await t.test("disabled accounts and logged-out sessions lose access immediately", async () => {
       await db.update(users).set({ enabled: false }).where(eq(users.id, viewerId));
       assert.equal((await call("get", "/api/me", viewerCookie)).status, 401);
@@ -196,7 +229,7 @@ test("hardware-independent foundation: database-backed API integration", async (
       assert.ok(records.some((record) => record.action === "ENROLL"));
       assert.ok(records.some((record) => record.action === "ASSIGN"));
       const allowedKeys: Record<string, string[]> = {
-        CREATE: [], ENROLL: ["siteId", "credentialId", "kind"],
+        CREATE: [], UPDATE: ["siteId"], ENROLL: ["siteId", "credentialId", "kind"],
         ASSIGN: ["siteId", "workerId", "kind"], APPROVE: ["role", "siteIds"],
         SET_SITES: ["siteIds"],
       };
